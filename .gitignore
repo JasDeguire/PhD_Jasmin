@@ -1,0 +1,33 @@
+# ---- LaTeX build output (keep only sources) ----
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+*.pdfpc
+
+# Compiled PDFs
+*.pdf
+
+# ...but keep PDFs that are inputs or reference material
+!**/figures/*.pdf
+!**/Images/*.pdf
+!**/references/*.pdf
+!PrensentationCanExam/Slides/Presentation_Script.pdf
+!PrensentationCanExam/report.pdf
+
+# Office files
+*.pptx

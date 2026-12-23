@@ -1,0 +1,404 @@
+\documentclass[aspectratio=169,10pt,xcolor=table]{beamer}
+% \setbeameroption{show notes on second screen=right}  % slides + notes side by side (pdfpc / dual screen)
+% \setbeameroption{show only notes} 
+
+\title{From Darwin to Ventzek}
+\author{Jasmin Deguire}
+\date{January 6th 2026}
+\input{../../slide_preamble.tex}
+
+\definecolor{darkred}{RGB}{150,50,50}
+
+\begin{document}
+
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+\begin{frame}{From Darwin to Ventzek I}
+    From Darwin approximation, we have
+    \begin{equation}
+        \label{eq:Darwin}
+        \nabla^2\mathbf{A} = -\mu_0(\mathbf{J}+\mathbf{J}_{coil}) + (1/c^2)\nabla\dot{\phi}
+    \end{equation}
+
+    Poisson equation is 
+    \begin{equation}
+        \nabla^2\phi = -\rho/\epsilon_0 \Rightarrow \nabla\cdot (\nabla(-\epsilon_0\phi))=\rho
+    \end{equation}
+    Continuity equation is
+    \begin{equation}
+        \dot{\rho} + \nabla\cdot\mathbf{J} = 0
+    \end{equation}
+    Combining Poisson with continuity equation, we have
+    \begin{equation}
+        \nabla\cdot(\nabla(-\epsilon_0\dot{\phi}))+\nabla\cdot\mathbf{J}=0\Rightarrow \mu_0\mathbf{J}_L =  (1/c^2)\nabla\dot{\phi}  
+    \end{equation}
+    Using this result in eq. \ref{eq:Darwin}
+    \begin{equation}
+        \label{eq:DarwinReduced}
+        \nabla^2\mathbf{A} = -\mu_0(\mathbf{J}_T +\mathbf{J}_{coil})
+    \end{equation}
+
+\end{frame}
+
+\begin{frame}{From Darwin to Ventzek II}
+    Taking the time derivative of eq. \ref{eq:DarwinReduced} and using
+    $\mathbf{E}_T = -\dot{\mathbf{A}}$, we have
+    \begin{equation}
+        \nabla^2 \mathbf{E}_T = \mu_0(\dot{\mathbf{J}}_T+\dot{\mathbf{J}}_{coil})
+    \end{equation}
+
+    Ventzek assumes a scalar conductivity and $\mathbf{J}_T = \sigma\mathbf{E}_T$ {\footnotesize (Valid if $\mathbf{E}_T\cdot\nabla\sigma = 0$
+    (e.g.\ azimuthal $\mathbf{E}_T$, axisymmetric $n_e$), neglecting the
+    transverse part of $\sigma\mathbf{E}_L$)}:
+    \begin{equation}
+        \nabla^2\mathbf{E}_T
+        = \mu_0(\sigma\dot{\mathbf{E}}_T+\dot{\mathbf{J}}_{coil}),
+        \qquad
+        \sigma = \frac{n_ee^2}{m_e(\nu_m-i\omega)}
+    \end{equation}
+
+    $\mathbf{J}_{coil}$ and $\mathbf{E}_T$ vary as $e^{-i\omega t}$, so
+    $\partial_t \rightarrow -i\omega$:
+    \begin{equation}
+        \label{eq:Ventzek}
+        \boxed{\nabla^2\tilde{\mathbf{E}}_T
+        = \frac{\mu_0\omega n_ee^2}{m_e(\nu_m^2+\omega^2)}(\omega-i\nu_m)\tilde{\mathbf{E}}_T
+        - i\omega\mu_0\tilde{\mathbf{J}}_{coil}}
+    \end{equation}
+\end{frame}
+
+\begin{frame}{Ventzek Axisymmetry}
+    Axisymmetry ($\partial_\theta = 0$) with
+    $\mathbf{E}_T = E_\theta(r,z)\,\hat{\boldsymbol{\theta}}$
+    $\Rightarrow$ $\nabla\cdot\mathbf{E}_T = 0$ automatically. The Laplacian is
+    \begin{align*}
+        \nabla^2(E_\theta\boldsymbol{\hat{\theta}})
+        &= -\nabla\times\left[\nabla\times (E_\theta\boldsymbol{\hat{\theta}})\right]\\
+        &= \nabla\times\left(\pdv{E_\theta}{z}\mathbf{\hat{r}}
+           -\frac{E_\theta}{r}\mathbf{\hat{z}}-\pdv{E_\theta}{r}\mathbf{\hat{z}}\right)\\
+        &= \left(\pdv[2]{E_\theta}{z} + \frac{1}{r}\pdv{E_\theta}{r}
+           +\pdv[2]{E_\theta}{r}-\frac{E_\theta}{r^2}\right)\boldsymbol{\hat{\theta}}
+    \end{align*}
+    With $\omega_{pe}^2=n_ee^2/(\epsilon_0m_e)$, $J_{coil} = j_0\sin(\omega t)$ and
+    $E_\theta = \mathrm{Re}[\tilde{E}_\theta e^{-i\omega t}]$,
+    eq. \ref{eq:Ventzek} becomes
+    \begin{equation}
+        \left[\pdv[2]{z} + \frac{1}{r}\pdv{r}+\pdv[2]{r}
+        -\left(\frac{1}{r^2}+\kappa^2\right)\right]\tilde{E}_\theta
+        = \mu_0\omega j_0,
+        \qquad
+        \kappa^2 = \frac{\omega_{pe}^2}{c^2}\frac{\omega}{\omega+i\nu_m}
+    \end{equation}
+\end{frame}
+
+\begin{frame}{Ventzek solver I: radial derivatives}
+    \small
+    From axisymmetry, $E_\theta = E_\theta(r,z)$: the discrete field has two indices,
+    $\tilde{E}_{n,m}=\tilde{E}_\theta(n\Delta r, m\Delta z)$,
+    \quad $\mathbf{e}_m = (\tilde{E}_{1,m},\dots,\tilde{E}_{N_r,m})^T$
+    (one line of constant $z$)
+
+    \begin{equation*}
+        \pdv[2]{\tilde{E}_\theta}{r} \approx
+        \frac{\tilde{E}_{n+1,m}-2\tilde{E}_{n,m}+\tilde{E}_{n-1,m}}{\Delta r^2}
+        = \underbrace{\frac{1}{\Delta r^2}\begin{pmatrix}
+            -2 & 1 & & \\
+            1 & -2 & \ddots & \\
+            & \ddots & \ddots & 1 \\
+            & & 1 & -2
+        \end{pmatrix}}_{\mathbf{A}_1}\mathbf{e}_m
+    \end{equation*}
+
+    \begin{equation*}
+        \frac{1}{r}\pdv{\tilde{E}_\theta}{r} \approx
+        \frac{\tilde{E}_{n+1,m}-\tilde{E}_{n-1,m}}{2r_n\Delta r}
+        = \underbrace{\frac{1}{2\Delta r}\begin{pmatrix}
+            0 & \frac{1}{r_1} & & \\
+            -\frac{1}{r_2} & 0 & \ddots & \\
+            & \ddots & \ddots & \frac{1}{r_{N_r-1}} \\
+            & & -\frac{1}{r_{N_r}} & 0
+        \end{pmatrix}}_{\mathbf{A}_2}\mathbf{e}_m
+    \end{equation*}
+\end{frame}
+
+\begin{frame}{Ventzek solver II: axial derivative and diagonal term}
+    \small
+    \begin{equation*}
+        \pdv[2]{\tilde{E}_\theta}{z} \approx
+        \frac{\tilde{E}_{n,m+1}-2\tilde{E}_{n,m}+\tilde{E}_{n,m-1}}{\Delta z^2}
+        = \underbrace{\frac{1}{\Delta z^2}\begin{pmatrix}
+            -2\mathbf{I} & \mathbf{I} & & \\
+            \mathbf{I} & -2\mathbf{I} & \ddots & \\
+            & \ddots & \ddots & \mathbf{I} \\
+            & & \mathbf{I} & -2\mathbf{I}
+        \end{pmatrix}}_{\mathbf{M}_3}
+        \begin{pmatrix}
+            \mathbf{e}_1 \\ \mathbf{e}_2 \\ \vdots \\ \mathbf{e}_{N_z}
+        \end{pmatrix}
+    \end{equation*}
+
+    \begin{equation*}
+        -\left(\frac{1}{r_n^2}+\kappa^2_{n,m}\right)\tilde{E}_{n,m}
+        = \underbrace{-\begin{pmatrix}
+            \frac{1}{r_1^2}+\kappa^2_{1,m} & & \\
+            & \ddots & \\
+            & & \frac{1}{r_{N_r}^2}+\kappa^2_{N_r,m}
+        \end{pmatrix}}_{\mathbf{K}_m}\mathbf{e}_m
+    \end{equation*}
+
+    On the full grid, the blocks sit along the diagonal, one per $z$ line:
+    \begin{equation*}
+        \mathbf{M}_1 = \mathrm{diag}(\mathbf{A}_1,\dots,\mathbf{A}_1),\quad
+        \mathbf{M}_2 = \mathrm{diag}(\mathbf{A}_2,\dots,\mathbf{A}_2),\quad
+        \mathbf{M}_4 = \mathrm{diag}(\mathbf{K}_1,\dots,\mathbf{K}_{N_z})
+    \end{equation*}
+\end{frame}
+
+\begin{frame}{Ventzek solver III: total matrix}
+    \begin{equation*}
+        \mathbf{M}_{total} = \mathbf{M}_1+\mathbf{M}_2+\mathbf{M}_3+\mathbf{M}_4
+        = \begin{pmatrix}
+            \mathbf{T}_1 & \frac{1}{\Delta z^2}\mathbf{I} & & \\
+            \frac{1}{\Delta z^2}\mathbf{I} & \mathbf{T}_2 & \ddots & \\
+            & \ddots & \ddots & \frac{1}{\Delta z^2}\mathbf{I} \\
+            & & \frac{1}{\Delta z^2}\mathbf{I} & \mathbf{T}_{N_z}
+        \end{pmatrix}
+    \end{equation*}
+    \begin{equation*}
+        \mathbf{T}_m = \mathbf{A}_1+\mathbf{A}_2+\mathbf{K}_m
+        -\frac{2}{\Delta z^2}\mathbf{I}
+        = \begin{pmatrix}
+            b_{1,m} & a_1^+ & & \\
+            a_2^- & b_{2,m} & \ddots & \\
+            & \ddots & \ddots & a_{N_r-1}^+ \\
+            & & a_{N_r}^- & b_{N_r,m}
+        \end{pmatrix}
+    \end{equation*}
+    \begin{equation*}
+        a_n^\pm = \frac{1}{\Delta r^2}\pm\frac{1}{2r_n\Delta r},
+        \qquad
+        b_{n,m} = -\frac{2}{\Delta r^2}-\frac{2}{\Delta z^2}
+        -\frac{1}{r_n^2}-\kappa^2_{n,m}
+    \end{equation*}
+\end{frame}
+
+\begin{frame}{Ventzek solver IV: system of equations}
+    \small
+    The 2D field $\tilde{E}_{n,m}$ ($N_r\times N_z$) is \textbf{flattened} into one
+    vector by stacking the lines of constant $z$:
+    \begin{equation*}
+        \tilde{E}_{n,m} \rightarrow \tilde{e}_k,
+        \qquad k = n + (m-1)N_r,
+        \qquad k = 1,\dots,N_rN_z
+    \end{equation*}
+    The neighbours in $r$ are at $k\pm1$ and the neighbours in $z$ at $k\pm N_r$.
+    The system is
+    \begin{equation}
+        \label{eq:Etheta}
+        \mathbf{M}_{total}
+        \begin{pmatrix}
+            \mathbf{e}_1 \\ \mathbf{e}_2 \\ \vdots \\ \mathbf{e}_{N_z}
+        \end{pmatrix}
+        = \mu_0\omega
+        \begin{pmatrix}
+            \mathbf{j}_1 \\ \mathbf{j}_2 \\ \vdots \\ \mathbf{j}_{N_z}
+        \end{pmatrix},
+        \quad
+        \mathbf{e}_m = \begin{pmatrix}
+            \tilde{E}_{1,m} \\ \vdots \\ \tilde{E}_{N_r,m}
+        \end{pmatrix},
+        \quad
+        \mathbf{j}_m = \begin{pmatrix}
+            j_0(r_1,z_m) \\ \vdots \\ j_0(r_{N_r},z_m)
+        \end{pmatrix}
+    \end{equation}
+    \begin{itemize}
+        \item $\mathbf{M}_{total}$: $N_rN_z\times N_rN_z$, complex, at most 5
+              nonzeros per row
+        \item Axis and outer boundary: $\tilde{E}_\theta=0$, already built in
+        \item Interior metal: row replaced by $\tilde{E}_{n,m}=0$ (right-hand side 0);
+              dielectrics and air: $\kappa^2=0$
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Ventzek solver V: multigrid}
+    $\mathbf{M}_{total}$ is never stored: multigrid only applies its rows. Row $(n,m)$,
+    solved for $\tilde{E}_{n,m}$, gives the smoother:
+    \begin{equation*}
+        \tilde{E}_{n,m}\leftarrow
+        \frac{a_n^-\tilde{E}_{n-1,m}+a_n^+\tilde{E}_{n+1,m}
+        +\dfrac{\tilde{E}_{n,m-1}+\tilde{E}_{n,m+1}}{\Delta z^2}
+        -\mu_0\omega\,j_0(r_n,z_m)}
+        {\underbrace{\frac{2}{\Delta r^2}+\frac{2}{\Delta z^2}
+        +\frac{1}{r_n^2}}_{d_n\ \text{(grid)}}
+        +\underbrace{\vphantom{\frac{1}{r_n^2}}\kappa^2_{n,m}}_{\text{plasma}}}
+    \end{equation*}
+    The denominator is $-b_{n,m}$.
+
+    \medskip
+    \textbf{On each coarser level}
+    \begin{itemize}
+        \item $a_n^\pm$ and $d_n$ are recomputed with the $\Delta r$, $\Delta z$ and $r_n$
+              of that level
+        \item $\kappa^2$ is restricted from the finer level
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Ventzek solver VI: one multigrid, two geometries}
+    The existing 3D multigrid is kept. Only its coefficients depend on the geometry:
+    \begin{center}
+        \renewcommand{\arraystretch}{1.7}
+        \begin{tabular}{lll}
+            \hline
+            & 3D Cartesian & Cylindrical $(r,z)$ \\
+            \hline
+            1st direction & $\frac{1}{\Delta x^2}$
+                & $a_n^\pm=\frac{1}{\Delta r^2}\pm\frac{1}{2r_n\Delta r}$ \\
+            2nd direction & $\frac{1}{\Delta y^2}$ & $0$ \quad ($N_y=1$, not coarsened) \\
+            3rd direction & $\frac{1}{\Delta z^2}$ & $\frac{1}{\Delta z^2}$ \\
+            Diagonal
+                & $\frac{2}{\Delta x^2}+\frac{2}{\Delta y^2}+\frac{2}{\Delta z^2}+\kappa^2$
+                & $\frac{2}{\Delta r^2}+\frac{2}{\Delta z^2}+\frac{1}{r_n^2}+\kappa^2$ \\
+            \hline
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Axisymmetry is \textbf{forced}: the unknown is $\tilde{E}_\theta(r,z)$
+        \item Fortran: one setup routine per geometry, one \texttt{interface} for real and
+              complex numbers
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Coupling to the 3D PIC I: once per RF period}
+    With $r=\sqrt{(x-x_c)^2+(y-y_c)^2}$ and $(x_c,y_c)$ the coil axis:
+    \begin{itemize}
+        \item[1.] Deposit the electrons at $(r,z)$, divide by the ring volume
+              $2\pi r\Delta r\Delta z$ and average over the period
+              $\rightarrow n_e,\ \nu_m\rightarrow\kappa^2_{n,m}$ (first period: initial $n_e$)
+        \item[2.] Solve eq. \ref{eq:Etheta} with $j_0=I_0/S_{turn}$ in each coil turn
+              (current amplitude / cross-section), 0 elsewhere
+        \item[3.] Compute the magnetic field:
+              $\tilde{B}_r=-\dfrac{1}{i\omega}\dfrac{\partial\tilde{E}_\theta}{\partial z}$,
+              \quad
+              $\tilde{B}_z=\dfrac{1}{i\omega}\dfrac{1}{r}
+              \dfrac{\partial(r\tilde{E}_\theta)}{\partial r}$
+        \item[4.] Interpolate to the 3D Cartesian grid of the PIC:
+              \begin{gather*}
+                  \tilde{E}_x=-\frac{y-y_c}{r}\tilde{E}_\theta,
+                  \quad
+                  \tilde{E}_y=\frac{x-x_c}{r}\tilde{E}_\theta,
+                  \quad
+                  \tilde{B}_x=\frac{x-x_c}{r}\tilde{B}_r,
+                  \quad
+                  \tilde{B}_y=\frac{y-y_c}{r}\tilde{B}_r
+              \end{gather*}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Coupling to the 3D PIC II: every step}
+    \begin{itemize}
+        \item[5.] Add the inductive field to the Poisson field and to the static
+              magnetic field $\mathbf{B}_0$, if any:
+              \begin{align*}
+                  \mathbf{E}(t)&=-\nabla\phi
+                  +\mathrm{Re}\big[\tilde{\mathbf{E}}_T\big]\cos\omega t
+                  +\mathrm{Im}\big[\tilde{\mathbf{E}}_T\big]\sin\omega t\\
+                  \mathbf{B}(t)&=\mathbf{B}_0
+                  +\mathrm{Re}\big[\tilde{\mathbf{B}}\big]\cos\omega t
+                  +\mathrm{Im}\big[\tilde{\mathbf{B}}\big]\sin\omega t
+              \end{align*}
+        \item[6.] Interpolate to the particles and push them, as usual
+    \end{itemize}
+
+    \medskip
+    The PIC loop does not change. The plasma current is already in $\sigma$, so the
+    particle current is \textbf{not} added to eq. \ref{eq:Etheta}.
+\end{frame}
+
+\begin{frame}{Validation}
+    \begin{itemize}
+        \item[1.] \textbf{Cartesian, $\kappa^2=0$:} same $\phi$ as the current Poisson solver
+
+              \medskip
+        \item[2.] \textbf{Coil in vacuum:} compare $\tilde{E}_\theta$ with the analytic
+              field of a current loop
+
+              \medskip
+        \item[3.] \textbf{Uniform plasma, $\nu_m=0$:} decay over about $c/\omega_{pe}$
+              inside the plasma
+
+              \medskip
+        \item[4.] \textbf{Power balance, $\nu_m>0$:}
+              \begin{equation*}
+                  \int\frac{1}{2}\mathrm{Re}(\sigma)\,|\tilde{\mathbf{E}}_T|^2\,dV
+                  =-\int\frac{1}{2}\mathrm{Re}
+                  \big(\tilde{\mathbf{J}}_{coil}^*\cdot\tilde{\mathbf{E}}_T\big)\,dV
+              \end{equation*}
+        \item[5.] \textbf{Outer boundary:} move it outwards and check that the field in the
+              plasma does not change
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Pros and cons for modelling an antenna}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Pros}
+            \begin{itemize}
+                \item Cheap: one 2D solve per RF period
+                \item No light-wave CFL limit ($c\,\Delta t < \Delta x$)
+                \item No $\partial_t\mathbf{A}$: avoids the explicit Darwin
+                      instability
+                \item Reuses the existing multigrid; PIC loop unchanged
+                \item Includes the skin effect; axisymmetry exact in the field
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Cons}
+            \begin{itemize}
+                \item Local $\sigma$: no anomalous skin effect in the field;
+                      field and particle power can differ at low pressure
+                \item Axisymmetric coil only ($m=0$): no helical or
+                      Nagoya antenna
+                \item Scalar $\sigma$: not valid with a strong static
+                      $\mathbf{B}$ (no helicon waves)
+                \item Single frequency, and plasma assumed to change slowly
+                      over an RF period
+                \item Coil voltage (capacitive coupling) not included
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \medskip
+    \textbf{Best suited for:} circular coil, collisional plasma
+    ($\nu_m \gtrsim \omega$), weak or no static $\mathbf{B}$.
+\end{frame}
+
+\begin{frame}{Next stages: same solver, more physics}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.4}
+        \begin{tabular}{llll}
+            \hline
+            Use & Geometry & $\kappa^2$ & Unknowns \\
+            \hline
+            Poisson & Cartesian & $0$ & $\phi$ \\
+            Stage 1: conductivity $\sigma$ & cylindrical
+                & $\frac{\omega_{pe}^2}{c^2}\frac{\omega}{\omega+i\nu_m}$
+                & $\tilde{E}_\theta$ \\
+            Stage 2: $\dot{\mathbf{J}}$ from particle moments & cylindrical
+                & $\omega_p^2/c^2$ & $E_\theta$ \\
+            \quad magnetic field & cylindrical & $0$ & $A_\theta$ \\
+            Stage 3: full $\mathbf{E}_T$ & Cartesian
+                & $\omega_p^2/c^2$ & $E_{Tx},E_{Ty},E_{Tz}$ \\
+            \quad magnetic field, $\nabla\cdot\mathbf{E}_T=0$ & Cartesian
+                & $0$ & $B_x,B_y,B_z,\psi$ \\
+            \hline
+        \end{tabular}
+    \end{center}
+    Stage 2 adds the kinetic effects. Stage 3 drops the axisymmetry: any antenna shape,
+    and waves in a static $\mathbf{B}$.
+\end{frame}
+
+\end{document}

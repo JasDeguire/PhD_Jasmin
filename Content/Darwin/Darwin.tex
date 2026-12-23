@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+
+% Preamble: load packages and set metadata
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{physics}
+\title{\bf{Darwin approximation for a Radio-frequency antenna}}
+\author{Jasmin Deguire}
+
+
+\begin{document}
+\maketitle
+
+\section{Maxwell's equation}
+Maxwell's equation are
+\begin{equation}
+    \label{eq:MaxwellsEquations}
+    \begin{split}
+        \nabla\cdot\mathbf{E} = \rho/\epsilon_0\qquad\hspace{2cm} \nabla\times\mathbf{E} = -\mathbf{\dot{B}}\\
+        \nabla\cdot\mathbf{B} = 0\qquad\hspace{2cm} \nabla\times\mathbf{B} = \mu_0\mathbf{J} + (1/c^2)\mathbf{\dot{E}}
+    \end{split}
+\end{equation}
+where, $\mathbf{E}$ and $\mathbf{B}$ are the electric and magnetic field, $\mathbf{J}$ is the current density, and $\rho$ is the charge density. Since $\nabla\times\mathbf{B}=0$, we can express the magnetic field as the curl of a vector
+\begin{equation}
+    \label{eq:VectorPotential}
+    \mathbf{B} = \mathbf{\nabla\times A},
+\end{equation}
+where $\mathbf{A}$ is the {\it electric vector potential}. In the Coulomb gauge, $\nabla\cdot\mathbf{A}=0$. Using this definition for the magnetic field, Ampere's law for induction becomes
+\[\nabla\times\mathbf{E}=\nabla\times(-\partial\mathbf{A}/\partial t)\]
+so that
+\begin{equation}
+    \label{eq:EfromPotential}
+    \mathbf{E} = -\nabla\phi-\mathbf{\dot{A}}
+\end{equation}  
+where we define the transverse magnetic field, $\mathbf{E}_T=-\mathbf{\dot A}$ and the longitudinal electric field $\mathbf{E}_\ell=-\nabla \phi$. Eqs. (\ref{eq:MaxwellsEquations}-\ref{eq:EfromPotential}) are the base equations of electrodynamics. Using eq. \ref{eq:VectorPotential} in the Ampère–Maxwell law, we obtain
+\[\nabla\times(\nabla\times\mathbf{A})=\mu_0\mathbf{J}-(1/c^2)\ddot{\mathbf{A}}-(1/c^2)\nabla\dot{\phi}\]
+We use the vector identity $\nabla\times(\nabla\times\mathbf{A})=\nabla(\nabla\cdot\mathbf{A})-\nabla^2\mathbf{A}$ and under Coulomb gauge,
+\begin{equation*}
+    \nabla^2\mathbf{A} - (1/c^2)\mathbf{\ddot A} = -\mu_0\mathbf{J} + (1/c^2)\nabla\dot{\phi}
+\end{equation*}
+Assuming quantities oscillate periodically in time so that $X=\tilde{X}e^{i\omega t}$ so that $\dot{X}=i\omega X$,
+\[\nabla^2\mathbf{A} + (\omega^2/c^2)\mathbf{A} = -\mu_0\mathbf{J} - (i\omega/c^2)\nabla\phi\]
+In Darwin approximation, we assume that the second term of this eqation is 0
+\begin{equation}
+    \label{eq:Darwin}
+    \boxed{\nabla^2\mathbf{A} = -\mu_0\mathbf{J}-(1/c^2)\mathbf{\nabla\dot \phi}}
+\end{equation}
+
+\subsection{Lagrangian formulation}
+Lagrangian mechanics uses a formalism in which the phase space coordinates are the position $\mathbf{x}$ and the velocity $\mathbf{v=\dot{x}}$. In this formalism, the dynamics is given by the Euler-Lagrange equations
+\begin{equation}
+    \label{eq:EulerLagrange}
+    \dv{t}\left(\pdv{\mathcal{L}}{\mathbf{v}}\right) - \pdv{\mathcal{L}}{\mathbf{x}}=0,
+\end{equation}
+where $\mathcal{L}$ is the Lagrangian, that is usually defined as the difference between the potential energy and the kinetic energy. It can be proven that the Lagrangian of a charged particle evolving in an electromagnetic field in term of the scalar and vector potentials is
+\begin{equation}
+    \label{eq:LagrangianChargedParticle}
+    \mathcal{L}_p = \frac{1}{2}m_p\mathbf{v}_p^2 - q_p\phi + q_p\mathbf{\dot{x}\cdot A}.
+\end{equation}
+By combining eqs. \ref{eq:EulerLagrange} and \ref{eq:LagrangianChargedParticle}, we find an equation of motion, the Lorenz force:
+\begin{align}
+        \mathbf{\ddot{x}}_p = \frac{q_p}{m_p}(-\nabla\phi-&\mathbf{\dot{A}}+\mathbf{v}_p\times(\nabla\times\mathbf{A}))\\
+        \mathbf{\dot{x}}_p &= \mathbf{v}_p 
+\end{align}
+
+\subsection{Hamiltonian formulation}
+Hamiltonian mechanics uses a formalism in wich the phase space coordinates are the position $\mathbf{x}$ and the momentum $\mathbf{p}$. Hamiltonian mechanics is governed by the Hamiltonian
+\begin{equation}
+    \mathcal{H} = \mathbf{v}\mathbf{p} - \mathcal{L}, 
+\end{equation}
+where $\mathbf{p}=\pdv{\mathcal{L}}{\mathbf{v}}$. The Hamiltonian of a charged particle in an electromagnetic field is
+\begin{equation}
+    \mathcal{H}_p = \frac{1}{2m_p} \left(\mathbf{p}_p-q_p\mathbf{A}\right)^2+q_p\phi.
+\end{equation}
+The Hamiltonian equations of motion are given by Hamilton's canonical equations:
+\begin{align}
+    \mathbf{\dot{p}} = -\pdv{\mathcal{H}}{\mathbf{x}}
+\end{align}
+
+
+
+\end{document}

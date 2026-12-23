@@ -1,0 +1,400 @@
+\documentclass[aspectratio=169,10pt,xcolor=table]{beamer}
+% \setbeameroption{show notes on second screen=right}  % slides + notes side by side (pdfpc / dual screen)
+% \setbeameroption{show only notes} 
+
+\title{Antenna model in the PIC code}
+\author{Jasmin Deguire}
+\date{December 16th 2026}
+\input{slide_preamble.tex}
+
+\definecolor{darkred}{RGB}{150,50,50}
+
+\begin{document}
+
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+\begin{frame}[plain]
+    \begin{center}
+        \Huge{\textbf{Nielson 1976}}
+    \end{center}
+\end{frame}
+
+\begin{frame}{Maxwell's equations}
+    \begin{equation}
+        \mathbf{E} = \mathbf{E}_\ell + \mathbf{E}_T = -\nabla\phi - \mathbf{\dot{A}}
+    \end{equation}
+    \begin{equation}
+        \mathbf{B} = \nabla\times\mathbf{A}
+    \end{equation}
+    
+    \[
+        \nabla\times\mathbf{B} = \mu_0\mathbf{J}+(1/c^2)\mathbf{\dot{E}} \Rightarrow \nabla\times(\nabla\times \mathbf{A}) = \mu_0\mathbf{J}-(1/c^2)(\nabla\dot{\phi} + \mathbf{\Ddot{A}})
+    \]
+    \[
+        \nabla^2\mathbf{A} = -\mu_0\mathbf{J} +(1/c^2)\nabla\dot{\phi} +(1/c^2)\mathbf{\Ddot{A}}
+    \]
+    \[\]
+    In Darwin approximation, $(1/c^2)\mathbf{\Ddot{A}} \propto (\omega/c)^2\to 0$ 
+    \begin{equation}
+        \color{darkred}\boxed{\nabla^2\mathbf{A} = -\mu_0\mathbf{J} +(1/c^2)\nabla\dot{\phi}}
+    \end{equation}
+\end{frame}
+
+\section{Hamiltonian formulation}
+\begin{frame}{Hamiltonian formulation (x,p)}
+    The Hamiltonian of a charged particle in an electromagnetic field is
+    \begin{equation}
+        \mathcal{H}=\sum_s\Big\{\frac{1}{2m_s}\left(\mathbf{p}_s-q_s\mathbf{A}\right)^2+q_s\mathbf{A}\Big\}
+    \end{equation}
+with the hamiltonian equations $\mathbf{\dot{x}}=\pdv{\mathcal{H}}{\mathbf{\dot{p}}}$ and $\mathbf{\dot{p}}=-\pdv{\mathcal{H}}{\mathbf{\dot{x}}}$ leading to 
+
+\begin{equation}
+\begin{split}
+    \mathbf{\dot{x}}_s &= (1/m_s)\left(\mathbf{p}_s-q_s\mathbf{A}\right)\\
+    \mathbf{\dot{p}}_s &= (q_s/m_s)\nabla\mathbf{A}\cdot\left(\mathbf{p}_s-q_s\mathbf{A}\right)-q_s\nabla\phi.
+\end{split}
+\end{equation}
+\end{frame}
+
+\begin{frame}{Fields}
+    The densities are
+    \begin{equation}
+        \rho = \sum_s q_sn_s
+    \end{equation}
+    \begin{equation}
+        \mathbf{J} = \sum_s (q_s/m_s)n_s\langle\mathbf{v}_s\rangle = \sum_s [q_sn_s/m_s]\langle\mathbf{p}_s\rangle-\sum_s \left(q_s^2n_s/m_s\right)\mathbf{A} 
+    \end{equation}
+    and the potentials are
+    \begin{equation}
+        {\color{darkred}\boxed{\nabla^2\phi = -\rho/\epsilon_0 = -(1/\epsilon_0)\sum_sq_sn_s}}
+    \end{equation}
+    \begin{equation}
+    \begin{split}
+        \nabla^2\mathbf{A} = -\mu_0\mathbf{J}+(1/c^2)\nabla\dot{\phi} = -\mu_0\sum_s\Big( [q_sn_s/m_s]\langle\mathbf{p}_s\rangle- \left(q_s^2n_s/m_s\right)\mathbf{A}\Big)+(1/c^2)\nabla\dot{\phi}\\
+        \color{darkred}\boxed{\nabla^2\mathbf{A}-\Big(\mu_0\sum_sq_s^2n_s/m_s\Big)\mathbf{A} = -\mu_0\sum_s[q_sn_s/m_s]\langle\mathbf{p}_s\rangle +(1/c^2)\nabla\dot{\phi}}
+    \end{split}
+    \end{equation}
+\end{frame}
+
+\begin{frame}{Particle pusher (x,p)\refc{Nielson \& Lewis, 1976}}
+    $\mathbf{p}$ at half time steps, $\mathbf{x}$ at whole time steps; $\mathbf{A}$, $\phi$ at whole or half steps as needed
+    \begin{equation}
+        \color{darkred}\boxed{
+        \begin{split}
+            \frac{\mathbf{p}^{n+1/2}-\mathbf{p}^{n-1/2}}{\Delta t} &= \frac{q}{m}\big(\nabla\mathbf{A}^{n}\big)\cdot\Big[\tfrac12\big(\mathbf{p}^{n+1/2}+\mathbf{p}^{n-1/2}\big)-q\mathbf{A}^{n}\Big]-q\nabla\phi^{n}\\
+            \frac{\mathbf{x}^{n+1}-\mathbf{x}^{n}}{\Delta t} &= \frac{1}{m}\Big[\mathbf{p}^{n+1/2}-q\mathbf{A}^{n+1/2}\Big]
+        \end{split}}
+    \end{equation}
+    \begin{itemize}
+        \item Implicit in $\mathbf{p}^{n+1/2}$ only through a $3\times3$ linear system per particle ($\nabla\mathbf{A}^{n}$ fixed) $\Rightarrow$ cheap.
+        \item Not reversible: reversibility would require a reversible (fully implicit) field solve, impractical in 2D/3D.
+        \item Potentials only needed to $\mathcal{O}(\Delta t)$ (errors in $\mathbf{p}$, $\mathbf{x}$ of $\mathcal{O}(\Delta t^2)$ per step):
+        \begin{itemize}
+            \item predictor: $\tilde{\mathbf{p}}^{n} = \mathbf{p}^{n-1/2}+\tfrac12\big(\mathbf{p}^{n-1/2}-\mathbf{p}^{n-3/2}\big)$ deposited in $\langle\mathbf{p}_s\rangle$ $\to$ solve for $\mathbf{A}^{n}$ (corrector: Amp\`ere)
+            \item $\mathbf{A}^{n+1/2}=\mathbf{A}^{n}+\tfrac12\big(\mathbf{A}^{n}-\mathbf{A}^{n-1}\big)$ (linear extrapolation)
+        \end{itemize}
+        \item No explicit time differencing of $\partial\mathbf{A}/\partial t$ $\Rightarrow$ stable.
+    \end{itemize}
+\end{frame}
+
+\section{Lagrangian formulation}
+\begin{frame}{Lagrangian formulation (x,v)}
+    $\mathbf{E}_T=-\mathbf{\dot{A}}$ $\rightarrow$ $\nabla^2\mathbf{E}_T = \mu_0\mathbf{\dot{J}}- (1/c^2)\nabla\ddot{\phi}$. From Vlasov,
+    \begin{equation}
+        \begin{split}
+            \mathbf{\dot{J}} &= \sum_s \int q_s \mathbf{v}_s(\partial f_s/\partial t)\dd^3v \\
+            &= \sum_s \Big(\nabla\cdot\int q_s\mathbf{vv}f_s\dd^3v+(q_s/m_s)\rho_s\mathbf{E}+(q_s/m_s)\mathbf{J_s\times B}\Big)
+        \end{split}
+    \end{equation}
+    Splitting $\mathbf{E}=\mathbf{E}_T+\mathbf{E}_\ell$
+    \begin{equation}
+        \color{darkred}\boxed{\nabla^2\mathbf{E}_T-\eta\mathbf{E}_T = (\boldsymbol{\xi} + \eta\mathbf{E}_\ell+\boldsymbol{\zeta\times B}) - (1/c^2)\nabla \ddot{\phi}}
+    \end{equation}
+    where $\eta = \sum_s \omega_{ps}^2/c^2$, $\boldsymbol{\xi} = -\mu_0\sum_s \nabla\cdot\int q_s\mathbf{vv}f_s\dd^3v$, and $\boldsymbol{\zeta}=\mu_0\sum_s (q_s/m_s)\mathbf{J}_s$
+\end{frame}
+
+\begin{frame}{Particle pusher (x,v)\refc{Nielson \& Lewis, 1976}}
+    Second-order, non-reversible scheme (Nielson \& Lindman, 1973), with $h=\Delta t\,q/m$
+    \begin{equation}
+        \color{darkred}\boxed{
+        \begin{split}
+            \tilde{\mathbf{v}}^{n} &= \mathbf{v}^{n-1/2}+(h/2)\,\mathbf{E}^{n}\\
+            \mathbf{v}^{n+1/2} &= f\,\mathbf{v}^{n-1/2}+h\big(\mathbf{E}^{n}+g\,\mathbf{B}^{n}+\tilde{\mathbf{v}}^{n}\times\mathbf{B}^{n}\big)\\
+            \mathbf{x}^{n+1} &= \mathbf{x}^{n}+\Delta t\,\mathbf{v}^{n+1/2}
+        \end{split}}
+    \end{equation}
+    where $f=1-(h^2/2)\big(\mathbf{B}^{n}\cdot\mathbf{B}^{n}\big)$ and $g=(h/2)\big(\mathbf{v}^{n-1/2}\cdot\mathbf{B}^{n}\big)$.
+    \begin{itemize}
+        \item $\mathbf{v}^{n+1/2}$, $\mathbf{x}^{n+1}$ accurate to $\mathcal{O}(\Delta t^2)$ $\Rightarrow$ accumulated error $\mathcal{O}(\Delta t)$.
+        \item For the source terms only, velocities are extrapolated (one-time use)
+        \begin{equation}
+            \bar{\mathbf{v}}^{n+1}=\mathbf{v}^{n+1/2}+\tfrac12\big(\mathbf{v}^{n+1/2}-\mathbf{v}^{n-1/2}\big)
+        \end{equation}
+        and $\mathbf{J}_s^{n+1}$, $\boldsymbol{\xi}^{n+1}$ (and $\rho_s^{n+1}$) are deposited at $\mathbf{x}^{n+1}$.
+        \item Since $\mathbf{E}_T$ comes from an elliptic equation, details of the time differencing of the pusher are not critical.
+    \end{itemize}
+\end{frame}
+
+\section{Solution of the field equations}
+\begin{frame}{Field equations to solve\refc{Nielson \& Lewis, 1976}}
+    Both formulations lead to the same generic system for a transverse vector field $\mathbf{A}$ ($\mathbf{A}$ or $\mathbf{E}_T$)
+    \begin{equation}
+        \color{darkred}\boxed{\nabla^2\mathbf{A}-\eta\mathbf{A} = \boldsymbol{\xi}-\nabla\chi, \qquad \nabla\cdot\mathbf{A}=0}
+    \end{equation}
+    \begin{center}
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+         & field & $\boldsymbol{\xi}$ (source) & $\chi$ \\
+        \midrule
+        Hamiltonian & $\mathbf{A}$ & $-\mu_0\sum_s[q_sn_s/m_s]\langle\mathbf{p}_s\rangle$ & $-(1/c^2)\dot{\phi}$ \\
+        Lagrangian  & $\mathbf{E}_T$ & $\boldsymbol{\xi}+\eta\mathbf{E}_\ell+\boldsymbol{\zeta}\times\mathbf{B}$ & $(1/c^2)\ddot{\phi}$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    with $\eta=\sum_s\omega_{ps}^2/c^2 = \eta(\mathbf{x},t)$ (follows the plasma density).
+    \begin{itemize}
+        \item \textbf{Poisson} ($\nabla^2\phi=-\rho/\epsilon_0$): easy in 2D/3D (Multigrid solver).
+        \item \textbf{2D/3D difficulty:} $\eta(x,y)$ non-uniform, \emph{and} components coupled through $\nabla\chi$ and $\nabla\cdot\mathbf{A}=0$.
+
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Coupled problem with constant $\eta$: projection}
+    If $\eta$ is constant, first solve for an intermediate (non-solenoidal) potential $\tilde{\mathbf{A}}$
+    \begin{equation}
+        \nabla^2\tilde{\mathbf{A}}-\eta\tilde{\mathbf{A}}=\boldsymbol{\xi}
+    \end{equation}
+    then remove its longitudinal part
+    \begin{equation}
+        \mathbf{A}=\tilde{\mathbf{A}}-\nabla\Psi, \qquad \nabla^2\Psi=\nabla\cdot\tilde{\mathbf{A}} \quad\Rightarrow\quad \nabla\cdot\mathbf{A}=0
+    \end{equation}
+    Substituting in $\nabla^2\mathbf{A}-\eta\mathbf{A}$ ($\eta$ commutes with $\nabla$):
+    \[
+        \nabla^2\mathbf{A}-\eta\mathbf{A} = \boldsymbol{\xi}-\nabla\big(\nabla^2\Psi-\eta\Psi\big)
+        \quad\Rightarrow\quad
+        \color{darkred}\boxed{\chi=\nabla^2\Psi-\eta\Psi}
+    \]
+    \begin{itemize}
+        \item Only scalar Helmholtz/Poisson solves, no need to know $\chi$ beforehand.
+        \item If $\eta$ is not constant, $\eta\nabla\Psi\neq\nabla(\eta\Psi)$: the procedure fails $\rightarrow$ iterate on the non-uniform part of $\eta$.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Coupled problem with variable $\eta$: iterative cycle}
+    Divergence of the field equation with $\nabla\cdot\mathbf{A}=0$:
+    $\nabla\cdot(\eta\mathbf{A})=\mathbf{A}\cdot\nabla\eta$ $\Rightarrow$ $\nabla^2\chi=\nabla\cdot\boldsymbol{\xi}+\mathbf{A}\cdot\nabla\eta$.
+    \\[1mm]
+    Split $\eta=\bar{\eta}^y(x)+\big(\eta-\bar{\eta}^y\big)$, with $\bar{\eta}^y(x)$ the average of $\eta$ over $y$ at fixed $x$: the first part is kept implicit, the residual is iterated.
+    \\[1mm]
+    Repeat until convergence:
+    \begin{align}
+        &\text{1. solve}     && \nabla^2\chi^k=\nabla\cdot\boldsymbol{\xi}+\mathbf{A}^k\cdot\nabla\eta && \text{for } \chi^k\\
+        &\text{2. solve}     && \nabla^2\tilde{\mathbf{A}}^{k+1}-\bar{\eta}^y\tilde{\mathbf{A}}^{k+1}=\boldsymbol{\xi}+(\eta-\bar{\eta}^y)\mathbf{A}^k-\nabla\chi^k && \text{for } \tilde{\mathbf{A}}^{k+1}\\
+        &\text{3. solve}     && \nabla^2\Psi^{k+1}=\nabla\cdot\tilde{\mathbf{A}}^{k+1} && \text{for } \Psi^{k+1}\\
+        &\text{4. calculate} && \mathbf{A}^{k+1}=\tilde{\mathbf{A}}^{k+1}-\nabla\Psi^{k+1} &&
+    \end{align}
+    \begin{itemize}
+        \item Each step is a Poisson or Helmholtz solve with $\bar{\eta}^y(x)$ $\Rightarrow$ direct (FFT in $y$ + tridiagonal in $x$).
+        \item Initial guess: fields from the previous time step.
+        \item Exact in one pass if $\eta=\eta(x)$ only.
+        \item No rigorous convergence criterion, but empirically \textbf{5 iterations} per time step suffice.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Summary: one field solve per time step}
+    \centering
+    \begin{tikzpicture}[
+        node distance=6mm and 8mm,
+        box/.style={draw=uvicblue, fill=uvicblue!6, rounded corners, align=center, font=\small, minimum height=9mm, text width=33mm},
+        arr/.style={-{Latex[length=2mm]}, thick, uvicblue}
+        ]
+        \node[box] (dep) {Deposit $\rho$, $\boldsymbol{\xi}$, $\eta$\\ from particles};
+        \node[box, right=of dep] (phi) {Poisson for $\phi$\\ $\to \mathbf{E}_\ell=-\nabla\phi$};
+        \node[box, right=of phi] (chi) {1. $\nabla^2\chi=\nabla\cdot\boldsymbol{\xi}+\mathbf{A}\cdot\nabla\eta$};
+        \node[box, below=of chi] (at) {2. Helmholtz with $\bar{\eta}^y(x)$\\ for $\tilde{\mathbf{A}}$};
+        \node[box, left=of at] (psi) {3.--4. Projection\\ $\mathbf{A}=\tilde{\mathbf{A}}-\nabla\Psi$};
+        \node[box, left=of psi] (push) {Fields $\mathbf{E}$, $\mathbf{B}$\\ $\to$ push particles};
+        \draw[arr] (dep) -- (phi);
+        \draw[arr] (phi) -- (chi);
+        \draw[arr] (chi) -- (at);
+        \draw[arr] (at) -- (psi);
+        \draw[arr, dashed] (psi.north east) -- node[midway, sloped, above, font=\scriptsize] {$\sim$5$\times$} (chi.south west);
+        \draw[arr] (psi) -- (push);
+    \end{tikzpicture}
+    \vspace{4mm}
+    \begin{itemize}
+        \item Only scalar elliptic solves with coefficients depending on one coordinate $\Rightarrow$ fast direct solvers.
+        \item The non-uniformity of $\eta(x,y)$ and the transversality constraint are handled iteratively.
+    \end{itemize}
+\end{frame}
+
+
+\section{Comparison}
+\begin{frame}{Comparison (1/2): formulation and particle pusher}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.15}
+    \setlist[itemize]{leftmargin=*,nosep,label=\textcolor{uvicgold!85!black}{\raisebox{0.15ex}{\tiny$\blacktriangleright$}}}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.13\textwidth}
+                                 >{\raggedright\arraybackslash}X
+                                 >{\raggedright\arraybackslash}X
+                                 >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Method} & \textbf{\color{green!45!black}Pros} & \textbf{\color{darkred}Cons} & \textbf{LePIC+ implementation} \\
+        \midrule
+        \textbf{Hamiltonian} $(\mathbf{x},\mathbf{p})$\newline field $\mathbf{A}$ &
+        \begin{itemize}
+            \item No explicit time differencing of $\dot{\mathbf{A}}$ $\Rightarrow$ stable
+            \item Simple source: only $\langle\mathbf{p}_s\rangle$ (3 comp.) to deposit
+            \item $\mathbf{B}=\nabla\times\mathbf{A}$ directly, no extra solve
+            \item Cheap pusher ($3\times3$ system per particle)
+        \end{itemize} &
+        \begin{itemize}
+            \item Canonical $\mathbf{p}\neq m\mathbf{v}$: gather of the full tensor $\nabla\mathbf{A}$ (9 comp.)
+            \item Extrapolations of $\mathbf{p}$ and $\mathbf{A}$ (predictor), needs $\dot{\phi}$ in $\chi$
+            \item $\mathbf{E}_T=-\dot{\mathbf{A}}$ not directly available (diagnostics, power)
+        \end{itemize} &
+        \begin{itemize}
+            \item New mover: replaces Boris
+            \item MCC/Coulomb collisions, wall BC, SEE, injection all work on $\mathbf{v}$ $\Rightarrow$ convert $\mathbf{v}=(\mathbf{p}-q\mathbf{A})/m$ everywhere
+            \item[] $\Rightarrow$ \textbf{heavy refactor}
+        \end{itemize} \\
+        \midrule
+        \textbf{Lagrangian} $(\mathbf{x},\mathbf{v})$\newline field $\mathbf{E}_T$ &
+        \begin{itemize}
+            \item Keeps $\mathbf{v}$: standard Boris-like pusher
+            \item $\mathbf{E}_T$ solved directly (heating, $P_\mathrm{abs}$)
+            \item Time differencing of the pusher not critical (elliptic $\mathbf{E}_T$)
+        \end{itemize} &
+        \begin{itemize}
+            \item Heavier source: $\mathbf{J}_s$, $\rho_s$ \emph{and} stress tensor $\nabla\cdot\!\int\!\mathbf{vv}f$ (6 comp.) $\Rightarrow$ noisy
+            \item $\mathbf{B}$ needs an extra solve ($\nabla^2\mathbf{B}=-\mu_0\nabla\times\mathbf{J}$)
+            \item Needs $\ddot{\phi}$ in $\chi$, velocity extrapolation $\bar{\mathbf{v}}^{n+1}$
+        \end{itemize} &
+        \begin{itemize}
+            \item Boris mover, collisions, BC unchanged: just add $\mathbf{E}_T,\mathbf{B}$ to the gather
+            \item More deposits + \texttt{MPI\_Allreduce} on replicated grids $\Rightarrow$ memory/comm.\ per rank
+            \item[] $\Rightarrow$ \textbf{least intrusive}
+        \end{itemize} \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{2mm}
+
+    {\small $\Rightarrow$ For LePIC+: \textbf{Lagrangian $(\mathbf{x},\mathbf{v})$} preferred (reuses mover/collisions/BC); price = extra deposits and the $\mathbf{B}$ solve.}
+\end{frame}
+
+\begin{frame}{Comparison (2/2): solution of the field equations}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.15}
+    \setlist[itemize]{leftmargin=*,nosep,label=\textcolor{uvicgold!85!black}{\raisebox{0.15ex}{\tiny$\blacktriangleright$}}}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.13\textwidth}
+                                 >{\raggedright\arraybackslash}X
+                                 >{\raggedright\arraybackslash}X
+                                 >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Method} & \textbf{\color{green!45!black}Pros} & \textbf{\color{darkred}Cons} & \textbf{LePIC+ implementation} \\
+        \midrule
+        \textbf{Projection}\newline (constant $\eta$) &
+        \begin{itemize}
+            \item Only scalar Helmholtz + Poisson (4 solves)
+            \item $\chi$ not needed beforehand
+            \item Exact, no iteration
+        \end{itemize} &
+        \begin{itemize}
+            \item Fails for non-uniform $\eta$ ($\eta\nabla\Psi\neq\nabla(\eta\Psi)$)
+            \item ICP: $\eta=0$ in vacuum/dielectric, large in plasma, sheaths $\Rightarrow$ never uniform
+        \end{itemize} &
+        \begin{itemize}
+            \item Direct reuse of the multigrid solver (Helmholtz = Poisson + diagonal term)
+            \item Ideal as \textbf{first step / benchmark} (vacuum or uniform plasma)
+        \end{itemize} \\
+        \midrule
+        \textbf{Iterative cycle}\newline (variable $\eta$,\newline split $\bar{\eta}^y(x)$) &
+        \begin{itemize}
+            \item Handles $\eta(x,y)$ and $\nabla\cdot\mathbf{A}=0$
+            \item Exact in one pass if $\eta=\eta(x)$
+            \item Warm start from previous step: $\sim$5 iterations
+            \item Fast direct solvers (FFT in $y$ + tridiagonal in $x$)
+        \end{itemize} &
+        \begin{itemize}
+            \item No convergence proof; slows down for strong $\eta$ contrast in $y$
+            \item Cost: 5 scalar solves/iteration $\times$ 5 $\approx$ \textbf{25 solves} vs 1 Poisson today
+            \item FFT requires periodic $y$ and no internal objects
+        \end{itemize} &
+        \begin{itemize}
+            \item LePIC+ is 3D, walls/electrodes (masks), $y,z$ only optionally periodic $\Rightarrow$ FFT not usable
+            \item Multigrid accepts variable coeff.: keep \emph{full} $\eta(\mathbf{x})$ implicit in step 2, iterate only on $\nabla\chi$ coupling
+            \item Field solve becomes dominant cost
+        \end{itemize} \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{2mm}
+
+    {\small $\Rightarrow$ For LePIC+: validate with the \textbf{projection} (uniform $\eta$), then the \textbf{iterative cycle with multigrid} and full $\eta(x,y,z)$ instead of FFT + $\bar{\eta}^y$.}
+\end{frame}
+
+
+\begin{frame}[plain]
+    \begin{center}
+        \Huge{\textbf{Ventzek 1993}}
+    \end{center}
+\end{frame}
+
+\section{Ventzek 1993}
+\begin{frame}{Derivation: wave equation for $\mathbf{E}$}
+    \begin{equation}
+        \nabla\times\mathbf{B} = \mu_0\mathbf{J}+(1/c^2)\mathbf{\dot{E}}
+    \end{equation}
+    \begin{equation}
+        \nabla\times\mathbf{E} = -\mathbf{\dot{B}}
+    \end{equation}
+    Curl of Faraday, with $\nabla\times(\nabla\times\mathbf{E})=\nabla(\nabla\cdot\mathbf{E})-\nabla^2\mathbf{E}$:
+    \[
+        \nabla(\nabla\cdot\mathbf{E})-\nabla^2\mathbf{E}=-\mu_0\mathbf{\dot{J}}-(1/c^2)\mathbf{\ddot{E}}
+    \]
+    Split $\mathbf{E}=\mathbf{E}_\ell+\mathbf{E}_T$ ($\nabla\times\mathbf{E}_\ell=0$, $\nabla\cdot\mathbf{E}_T=0$), $\mathbf{J}=\sigma\mathbf{E}+\mathbf{J}_\mathrm{ant}$:
+    \begin{align}
+        \text{transverse:}   &\quad \nabla^2\mathbf{E}_T = \mu_0\big[\partial_t(\sigma\mathbf{E})\big]_T+\mu_0\mathbf{\dot{J}}_\mathrm{ant}+(1/c^2)\mathbf{\ddot{E}}_T\\
+        \text{longitudinal:} &\quad 0 = \mu_0\big[\partial_t(\sigma\mathbf{E})\big]_\ell+(1/c^2)\mathbf{\ddot{E}}_\ell
+        \quad\Leftrightarrow\quad \partial_t\rho+\nabla\cdot\mathbf{J}=0
+    \end{align}
+    \begin{itemize}
+        \item Longitudinal part = charge conservation + Gauss: \textbf{not} removed by Darwin $\rightarrow$ $\mathbf{E}_\ell$ from Poisson.
+        \item If $\sigma=\sigma(\mathbf{x})$, $\sigma\mathbf{E}_T$ is not transverse and $\sigma\mathbf{E}_\ell$ feeds $\mathbf{E}_T$ $\rightarrow$ same coupling as Nielson ($\eta$ non-uniform, $\eta\mathbf{E}_\ell$).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Derivation: assumptions of Ventzek\refc{Ventzek et al., 1993}}
+    \textbf{1. Time-harmonic fields} $\mathbf{E},\mathbf{J}\propto e^{i\omega t}$ ($\partial_t\to i\omega$), \emph{then} cold-plasma conductivity
+    \begin{equation}
+        \sigma=\frac{n_eq^2}{m_e(\nu+i\omega)}
+        \qquad\Rightarrow\qquad
+        \nabla^2\mathbf{E}_T+\frac{\omega^2}{c^2}\mathbf{E}_T = i\omega\mu_0\big[\sigma\mathbf{E}\big]_T+i\omega\mu_0\mathbf{J}_\mathrm{ant}
+    \end{equation}
+    \textbf{2. Axisymmetry} $(r,z)$ with azimuthal coil current: $\mathbf{E}=E_\theta(r,z)\,\hat{\boldsymbol{\theta}}$
+    \[
+        \nabla\cdot\big(\sigma E_\theta\hat{\boldsymbol{\theta}}\big)=\frac1r\partial_\theta(\sigma E_\theta)=0
+        \quad\Rightarrow\quad \text{purely transverse even with } \sigma(r,z)
+    \]
+    $\rightarrow$ no $\chi$, no projection, no iteration (one scalar complex Helmholtz solve).
+
+    \textbf{3. Darwin} ($\omega L/c\ll1$): drop $(\omega^2/c^2)E_\theta$ (often kept in practice)
+    \begin{equation}
+        \color{darkred}\boxed{\nabla^2E_\theta-i\omega\mu_0\sigma\,E_\theta=i\omega\mu_0J_\mathrm{ant}}
+    \end{equation}
+    \begin{itemize}
+        \item $\nu\to0$: $i\omega\mu_0\sigma=\omega_{pe}^2/c^2=\eta$ $\Rightarrow$ \textbf{Nielson's operator} $\nabla^2-\eta$.
+        \item $\nu\neq0$: complex $\eta$ $\rightarrow$ resistive part = ohmic heating.
+        \item Ventzek = Nielson + periodicity in \emph{time} + axisymmetry; fluid $\sigma$ instead of particle moments.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \[E = E_T+E_\ell = -\dot{A}-\nabla\phi\]
+
+    \[\nabla\times(\nabla f) = 0\] 
+\end{frame}
+
+\end{document}
