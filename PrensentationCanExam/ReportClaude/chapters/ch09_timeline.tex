@@ -1,0 +1,86 @@
+\chapter{Project Timeline}
+\label{ch:timeline}
+
+The remaining work follows two parallel tracks, code and experiment, which meet in the validation (\cref{fig:gantt}). The MPI scaling tests and Stage~3 come first, since all later stages depend on them, followed by Stages~4 to~6. In parallel, the RF-compensated probe will be built and tested, and the scans without magnets performed during Stage~4, so that the scans with magnets are ready when Stage~5 is. Each stage will be published when completed.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{ganttchart}[
+    hgrid, vgrid={dotted,*3{draw=none}},
+    x unit=1.2cm, y unit chart=0.55cm,
+    title height=1,
+    bar/.append style={fill=uvicblue!60},
+    group/.append style={fill=uvicblue},
+    milestone/.append style={fill=red, shape=diamond},
+    bar label font=\small, group label font=\small\bfseries,
+    milestone label font=\small\itshape
+  ]{1}{9}
+  \gantttitle{2026}{1} \gantttitle{2027}{4} \gantttitle{2028}{4} \\
+  \gantttitle{Q4}{1}
+  \gantttitle{Q1}{1}\gantttitle{Q2}{1}\gantttitle{Q3}{1}\gantttitle{Q4}{1}
+  \gantttitle{Q1}{1}\gantttitle{Q2}{1}\gantttitle{Q3}{1}\gantttitle{Q4}{1} \\
+  \ganttmilestone{Candidacy exam}{1} \\
+  \ganttgroup{Code track}{1}{7} \\
+  \ganttbar{MPI tests; Stage 3}{1}{2} \\
+  \ganttbar{Stage 4: vacuum coil field}{3}{4} \\
+  \ganttbar{Stage 5: self-consistent solve}{4}{6} \\
+  \ganttbar{Stage 6: $B_\mathrm{RF}$ and validation}{6}{7} \\
+  \ganttgroup{Experimental track}{1}{7} \\
+  \ganttbar{Probe design and bench tests}{1}{2} \\
+  \ganttbar{Commissioning; no-$B$ scans}{3}{4} \\
+  \ganttbar{Cusp and Halbach scans; $R_p$, $\eta$}{5}{6} \\
+  \ganttbar{Gap-filling measurements}{7}{7} \\
+  \ganttgroup{Writing}{7}{9} \\
+  \ganttbar{Thesis writing}{7}{9} \\
+  \ganttmilestone[milestone/.append style={fill=green!60!black}]{Paper 1: code (under review)}{1} \\
+  \ganttmilestone[milestone/.append style={fill=green!60!black}]{Paper 3: experiment}{6} \\
+  \ganttmilestone[milestone/.append style={fill=green!60!black}]{Paper 2: Stage 2 vs 5}{7} \\
+  \ganttmilestone[milestone/.append style={fill=green!60!black}]{Paper 4: validation}{8} \\
+  \ganttmilestone{Thesis defence (December 2028)}{9}
+\end{ganttchart}}
+\caption{Proposed project timeline by quarter. Red diamonds: programme milestones; green diamonds: planned publications.}
+\label{fig:gantt}
+\end{figure}
+
+\section{Risks and fallbacks}
+\label{sec:risks}
+The main risks are listed in \cref{tab:risks}. The most critical is the convergence of the Stage~5 iteration, the main original contribution. The staged approach reduces this risk: Stages~2 and~3 alone already allow a published comparison of prescribed-field heating with the measured plasma, with a quantification of the non-locality.
+\begin{table}[htbp]
+  \centering
+  \caption{Main project risks and fallback plans.}
+  \label{tab:risks}
+  \small
+  \begin{tabularx}{\textwidth}{X X X}
+    \toprule
+    Risk & Impact & Fallback \\
+    \midrule
+    Stage~5 iteration does not converge & Main contribution delayed & Stronger under-relaxation; time-averaged $\csig$; publish Stage~2--3 comparison \\
+    Bias from $k_{\varepsilon_0}$ scaling & Fidelity of all stages & Lower scaling with more MPI ranks; quantify the error \\
+    Cost of 3D runs & Fewer parameter points & Reduced box for scans; compute allocation (Digital Research Alliance of Canada) \\
+    Insufficient RF compensation & Biased $\Te$ and EEDF & Harmonic chokes; restrict to $\nel$, $\Vf$ \\
+    Source availability & Experimental delay & Prioritise no-$B$ and cusp cases \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Planned publications}
+\label{sec:publications}
+The $\varepsilon_0$ scaling study is published~\cite{Deguire2026eps}, and the \LePIC{} code paper (performance and energy-conserving scheme) is under review~\cite{DeguireLePICplus}. The planned publications are:
+\begin{enumerate}
+  \item \LePIC{} code paper (under review), followed by the Coulomb-collision and verification results.
+  \item Prescribed vs self-consistent antenna models: when prescribed-field heating fails.
+  \item Experimental characterisation of the D-Pace/TRIUMF source.
+  \item Code--experiment validation of the self-consistent model.
+\end{enumerate}
+
+\section{Minimum viable thesis}
+\label{sec:mvt}
+If Stage~5 is delayed or does not converge, the thesis would still be complete with the following parts, which only need Stages~1 to~3:
+\begin{enumerate*}[label=(\roman*)]
+  \item the verified \LePIC{} code (\cref{ch:code}, Paper~1);
+  \item the Stage~2 model with the Stage~3 effective-conductivity analysis, which quantifies where the prescribed-field picture fails (partial answer to RQ3);
+  \item the experimental dataset across magnetic configurations, pressure and power, measured with a characterised RF-compensated probe (\cref{ch:experiment}, Paper~3); and
+  \item the comparison of Stage~2 with the measurements (RQ1, RQ2), with a measured $\Rp$ and $\eta$ dataset for RQ4.
+\end{enumerate*}
+This minimum thesis already contains a new code, a new dataset and a quantitative test of the usual modelling approach, which Stages~5 and~6 would turn into a predictive model driven by the coil current.

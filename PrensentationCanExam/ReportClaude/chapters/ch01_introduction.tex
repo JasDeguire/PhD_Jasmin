@@ -1,0 +1,14 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+Ion sources produce positive or negative ions for ion implantation in the semiconductor industry, for the production of medical radioisotopes, for neutral beam injection in fusion devices, and for space propulsion. In an \ac{ICP} ion source, a coil carrying an oscillating current induces an electric field that accelerates the free electrons, which in turn ionise the gas.
+
+\ac{RF} sources can operate with any gas, including gases that would contaminate the cathodes of arc sources, and they do not need the regular maintenance caused by filament erosion. For these reasons, the main fusion projects use RF sources to produce negative ions for neutral beam injection~\cite{Kraus2012}, and they are also widely used for accelerators and in industry~\cite{Lettry2014}.
+
+The D-Pace multicusp RF ion source is based on TRIUMF-licensed technology and is optimised for the production of negative hydrogen ions. It can be operated without magnets, with a multicusp field, or with a Halbach cylinder. The RF power enters through a circular dielectric window, and the electrons are heated near this window. The source has produced \ce{H-} and \ce{D-} beams of \SIrange{25}{30}{\kilo\electronvolt}~\cite{George_2025}. Measurements inside the source require an RF-compensated Langmuir probe, but probe measurements alone are not enough to understand the physics of the source, and simulations are also needed.
+
+A fluid model assumes a velocity distribution, and it may fail when the plasma is far from equilibrium. A kinetic model gives the most complete description, and the \ac{PIC} method is the standard kinetic method, but it is expensive. This project uses the explicit 3D-3V PIC code \LePIC{}, which we have optimised and parallelised.
+
+The objective of this thesis is to develop and validate a self-consistent three-dimensional particle-in-cell model of the planar-antenna \ac{ICP} ion source, benchmarked against on-axis RF-compensated Langmuir probe measurements in argon over a range of magnetic configurations, pressures, gas flows and RF powers.
+
+\Cref{ch:icp,ch:pic} review the physics of ICPs and the PIC method, \cref{ch:motivation} gives the research questions, \cref{ch:code,ch:antenna} present the code and the antenna model, and \cref{ch:experiment,ch:validation,ch:timeline} describe the experiment, the validation and the timeline.

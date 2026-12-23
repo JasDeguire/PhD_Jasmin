@@ -1,0 +1,516 @@
+%% Appendix A: full derivation of the inductive field of the planar antenna
+\chapter{Derivation of the Antenna Field}
+\label{app:antenna}
+
+This appendix gives the derivation summarised in \cref{sec:emmodel}. We derive the equations of the antenna model and solve them analytically for a simplified D-Pace source. This shows the approximation made at each stage, gives exact solutions to validate Stages~4 and~5, and gives a first estimate of the field and of $\Rp$ to compare with the measurements. We use cylindrical coordinates $(r,\theta,x)$, with $x$ along the axis, $x=0$ on the plasma side of the window, and the plasma in $x>0$.
+
+\section{From Maxwell's equations to the quasi-static model}
+\label{sec:quasistatic}
+
+We start from Maxwell's equations,
+\begin{align}
+  \div\bm E &= \frac{\rho}{\varepsilon_0}, & \div\bm B &= 0, \label{eq:maxwell1}\\
+  \curl\bm E &= -\partial_t\bm B, & \curl\bm B &= \mu_0\bm J + \frac{1}{c^2}\partial_t\bm E. \label{eq:maxwell2}
+\end{align}
+Since $\div\bm B=0$, we write $\bm B=\curl\bm A$. Faraday's law then gives $\curl(\bm E + \partial_t\bm A)=0$, so this quantity is the gradient of a scalar potential:
+\begin{equation}
+  \bm B = \curl\bm A, \qquad \bm E = -\grad\phi - \partial_t\bm A, \qquad \div\bm A = 0,
+  \label{eq:potentials}
+\end{equation}
+where we chose the Coulomb gauge~\cite[Sec.~6.3]{Jackson1999}. Gauss's law then becomes
+\begin{equation}
+  \div\bm E = -\nabla^2\phi - \partial_t(\div\bm A) = -\nabla^2\phi = \frac{\rho}{\varepsilon_0},
+  \label{eq:poissonGauge}
+\end{equation}
+which is exactly the Poisson equation that \LePIC{} solves: in the Coulomb gauge, the electrostatic solver gives the full scalar potential. Inserting \cref{eq:potentials} into Ampère's law with $\curl\curl\bm A = \grad(\div\bm A)-\nabla^2\bm A$ gives
+\begin{align}
+  \grad(\div\bm A) - \nabla^2\bm A &= \mu_0\bm J + \frac{1}{c^2}\partial_t\left(-\grad\phi - \partial_t\bm A\right), \nonumber\\
+  \nabla^2\bm A - \frac{1}{c^2}\partial_t^2\bm A &= -\mu_0\bm J + \frac{1}{c^2}\grad\partial_t\phi .
+  \label{eq:ampereA}
+\end{align}
+To remove the last term, we split the current into a longitudinal part, whose curl is zero, and a transverse part, whose divergence is zero:
+\begin{equation}
+  \bm J = \bm J_L + \bm J_T, \qquad \bm J_L = \grad\chi, \qquad \nabla^2\chi = \div\bm J, \qquad \div\bm J_T = 0 .
+  \label{eq:helmholtzDecomp}
+\end{equation}
+We now take the time derivative of \cref{eq:poissonGauge} and use the continuity equation $\partial_t\rho + \div\bm J = 0$:
+\begin{equation}
+  \nabla^2(\varepsilon_0\partial_t\phi) = -\partial_t\rho = \div\bm J = \nabla^2\chi
+  \quad\Longrightarrow\quad
+  \varepsilon_0\,\grad\partial_t\phi = \grad\chi = \bm J_L ,
+\end{equation}
+since $\varepsilon_0\partial_t\phi - \chi$ is harmonic and vanishes on the boundaries. With $\varepsilon_0\mu_0 = 1/c^2$, the last term of \cref{eq:ampereA} equals $\mu_0\bm J_L$ and cancels the longitudinal current:
+\begin{equation}
+  \nabla^2\bm A - \frac{1}{c^2}\partial_t^2\bm A = -\mu_0\bm J_T .
+  \label{eq:waveAT}
+\end{equation}
+In the Coulomb gauge, only the transverse current drives the vector potential~\cite[Eqs.~(6.25)--(6.30)]{Jackson1999}: the inductive field comes only from $\bm J_T$, while the longitudinal current is already in the Poisson solver.
+
+For a harmonic field, $X(\bm x,t) = \mathrm{Re}[\tilde X(\bm x)e^{-i\omega t}]$ and $\partial_t\to-i\omega$:
+\begin{equation}
+  \left(\nabla^2 + \frac{\omega^2}{c^2}\right)\cA = -\mu_0\cJ_T, \qquad \cE = i\omega\cA - \grad\tilde\phi, \qquad \tilde{\bm B} = \curl\cA .
+  \label{eq:harmonicA}
+\end{equation}
+At \SI{13.56}{\mega\hertz}, $\omega^2/c^2 \approx \SI{0.08}{\per\square\metre}$. In a chamber of radius $R=\SI{5}{\centi\metre}$, the smallest wavenumber is $k_1 = j_{11}/R \approx \SI{77}{\per\metre}$ (\cref{sec:modes}). Hence,
+\begin{equation}
+  \frac{\omega^2}{c^2k_1^2} = \left(\frac{\omega R}{j_{11}c}\right)^2 \approx 10^{-5} ,
+\end{equation}
+and we can neglect the displacement current. This is the magnetoquasistatic (or Darwin) limit, which is also the basis of the Darwin particle models~\cite{Nielson1976}:
+\begin{equation}
+  \nabla^2\cA = -\mu_0\left(\cJ_\mathrm{coil} + \cJ_{T}\right), \qquad
+  \bm E(\bm x,t) = \mathrm{Re}\left[\left(i\omega\cA - \grad\tilde\phi\right)e^{-i\omega t}\right].
+  \label{eq:mqs}
+\end{equation}
+Three points should be noted.
+
+\paragraph{(i) Cartesian components.} On a Cartesian grid, the vector Laplacian acts on each component separately~\cite[Eq.~(5.31)]{Jackson1999}. \Cref{eq:mqs} is then reduced to three independent complex Poisson equations,
+\begin{equation}
+  \nabla^2\tilde A_\alpha = -\mu_0\left(\tilde J_{\mathrm{coil},\alpha} + \tilde J_{T,\alpha}\right), \qquad \alpha = x,y,z,
+\end{equation}
+which can be solved with the same solver as $\phi$. In cylindrical coordinates, the unit vectors change with position, and for $\bm A = A_\theta(r,x)\hat{\bm\theta}$,
+\begin{equation}
+  \left(\nabla^2\bm A\right)_\theta = \frac{\partial^2A_\theta}{\partial r^2} + \frac{1}{r}\frac{\partial A_\theta}{\partial r} - \frac{A_\theta}{r^2} + \frac{\partial^2A_\theta}{\partial x^2},
+  \label{eq:vecLapTheta}
+\end{equation}
+Although $A_\theta$ does not depend on $\theta$, the term $-A_\theta/r^2$ appears because $\hat{\bm\theta}$ rotates with $\theta$: the Cartesian components $A_y = -A_\theta\sin\theta$ and $A_z = A_\theta\cos\theta$ vary as $\sin\theta$ and $\cos\theta$, and the scalar Laplacian of $f(r,x)\cos\theta$ contains $-f/r^2$.
+
+\paragraph{(ii) Transverse projection.} In an axisymmetric geometry where the current is purely azimuthal, $\div(J_\theta\hat{\bm\theta}) = r^{-1}\partial_\theta J_\theta = 0$, so $\bm J_T = \bm J$. In the 3D PIC simulation, however, the particle current also has a longitudinal part (e.g.\ the wall fluxes), which must be removed before solving \cref{eq:mqs}, at the cost of one more Poisson solve per field update (\cref{eq:helmholtzDecomp}):
+\begin{equation}
+  \nabla^2\tilde\chi = \div\cJ, \qquad \cJ_T = \cJ - \grad\tilde\chi .
+  \label{eq:projection}
+\end{equation}
+
+\paragraph{(iii) Boundary conditions.} The tangential electric field is zero on the metal walls. Since each wall is at a constant potential, $\grad\tilde\phi$ has no tangential component on it, and therefore
+\begin{equation}
+  \hat{\bm n}\times\cA = 0 \quad\text{on metal walls}.
+  \label{eq:bcMetal}
+\end{equation}
+The window is non-magnetic and carries no surface current, so $\cA$ and its normal derivative are continuous across it. It only affects the electrostatic part, through the capacitive coupling of the coil voltage (E mode), which is not in the inductive model.
+
+\section{Plasma response and the two skin depths}
+\label{sec:kappa}
+
+As in the classical models of inductive discharges~\cite[Sec.~12.1]{Lieberman2005}\cite[Sec.~7.1]{Chabert2011}, we describe the plasma current with the cold electron momentum equation of \cref{sec:coupling}, $m_e\dot{\bm v} = -e\bm E - m_e\nu_m\bm v$. For a harmonic field,
+\begin{align}
+  -i\omega m_e\tilde{\bm v} = -e\cE - m_e\nu_m\tilde{\bm v}
+  \quad&\Longrightarrow\quad
+  \tilde{\bm v} = -\frac{e\cE}{m_e(\nu_m - i\omega)}, \nonumber\\
+  \cJ = -e\nel\tilde{\bm v} = \sigma\cE, \quad&\phantom{\Longrightarrow}\quad \sigma = \frac{\nel e^2}{m_e(\nu_m - i\omega)},
+\end{align}
+which is \cref{eq:skin}. For the inductive part of the field, $\cE = i\omega\cA$, so $\cJ_T = i\omega\sigma\cA$. If we insert this current into \cref{eq:mqs}, we obtain
+\begin{equation}
+  \nabla^2\cA - \kappa^2\cA = -\mu_0\cJ_\mathrm{coil}, \qquad \kappa^2 = -i\omega\mu_0\sigma ,
+  \label{eq:helmholtz}
+\end{equation}
+which is a complex Helmholtz equation. Using $\mu_0\nel e^2/m_e = \wpe^2/c^2$, we can write the decay constant $\kappa$ as
+\begin{equation}
+  \kappa^2 = -\frac{i\omega}{\nu_m - i\omega}\,\frac{\wpe^2}{c^2}
+  = \frac{\omega}{\omega + i\nu_m}\,\frac{1}{\delta_p^2}
+  = \frac{1}{\delta_p^2}\,\frac{\omega^2 - i\omega\nu_m}{\omega^2+\nu_m^2},
+  \qquad \delta_p = \frac{c}{\wpe},
+  \label{eq:kappa}
+\end{equation}
+where we multiplied the numerator and denominator by $i$. $\mathrm{Re}\,\kappa^2$ is always positive, and $\mathrm{Im}\,\kappa^2 = -\omega\nu_m/[\delta_p^2(\omega^2+\nu_m^2)]$ represents the dissipation. The two skin depths of \cref{sec:coupling} are the limits of \cref{eq:kappa}:
+\begin{align}
+  \nu_m\ll\omega: &\quad \kappa^2 \simeq \frac{1}{\delta_p^2}, && \tilde A\propto e^{-x/\delta_p}, \label{eq:collisionless}\\
+  \nu_m\gg\omega: &\quad \kappa^2 \simeq -i\omega\mu_0\sigma_\mathrm{dc} = \frac{-2i}{\delta_c^2}, \quad \kappa = \frac{1-i}{\delta_c}, && \tilde A\propto e^{-x/\delta_c}e^{ix/\delta_c},
+  \label{eq:collisional}
+\end{align}
+with $\sigma_\mathrm{dc} = \nel e^2/(m_e\nu_m)$, $\delta_c = (2/\omega\mu_0\sigma_\mathrm{dc})^{1/2}$ and $\sqrt{-2i} = 1-i$. The field is evanescent in the collisionless limit and a damped wave in the collisional limit. In argon at \SI{1}{\pascal} and $\Te=\SI{3}{\electronvolt}$, the neutral density is $n_g = p/k_BT_g\approx\SI{2.4e20}{\per\cubic\metre}$ and the elastic rate coefficient is $K_\mathrm{el}\approx\SI{1.3e-13}{\cubic\metre\per\second}$~\cite{Lieberman2005}, so
+\begin{equation}
+  \nu_m = n_gK_\mathrm{el}\approx\SI{3e7}{\per\second}, \qquad \frac{\nu_m}{\omega}\approx 0.35 .
+\end{equation}
+Our source is between the two limits, and we keep the full \cref{eq:kappa}. The D-Pace source operates between \SI{10}{} and \SI{20}{\milli\torr} (\SIrange{1.3}{2.7}{\pascal}), with \SIrange{0.5}{1}{\kilo\watt} delivered to the antenna; we use \SI{1}{\pascal} as a reference case.
+
+\section{Vacuum field of a current loop}
+\label{sec:loop}
+
+We first compute the coil field without plasma ($\kappa = 0$), following Jackson~\cite[Secs.~5.4--5.5]{Jackson1999}, in cylindrical coordinates and with the intermediate steps. In free space, the solution of $\nabla^2\bm A = -\mu_0\bm J$ is
+\begin{equation}
+  \bm A(\bm x) = \frac{\mu_0}{4\pi}\int\frac{\bm J(\bm x')}{\abs{\bm x-\bm x'}}\,\dd^3x' .
+  \label{eq:Afree}
+\end{equation}
+As seen in point (i), this is only valid for the Cartesian components. A loop of radius $a$ in the plane $x'=0$ carries
+\begin{equation}
+  J_\theta(\bm x') = I\,\delta(r'-a)\,\delta(x'), \qquad
+  J_y = -J_\theta\sin\theta', \qquad J_z = J_\theta\cos\theta' .
+\end{equation}
+By symmetry, we take the observation point at $\theta=0$, on the $y$ axis, where $\hat{\bm\theta} = \hat{\bm z}$, so $A_\theta = A_z$ and only $J_z$ contributes. With $\dd^3x' = r'\,\dd r'\,\dd\theta'\,\dd x'$ and
+\begin{equation}
+  \abs{\bm x-\bm x'}^2 = r^2 + r'^2 - 2rr'\cos\theta' + (x-x')^2 ,
+\end{equation}
+the two delta functions give
+\begin{equation}
+  A_\theta(r,x) = \frac{\mu_0 I a}{4\pi}\int_0^{2\pi}\frac{\cos\theta'\,\dd\theta'}{\left(a^2+r^2+x^2-2ar\cos\theta'\right)^{1/2}} .
+  \label{eq:loopIntegral}
+\end{equation}
+To write this integral in a standard form, we use the change of variable $\theta' = \pi - 2\psi$, for which
+\begin{align}
+  \dd\theta' &= -2\,\dd\psi, \qquad \cos\theta' = -\cos 2\psi = 2\sin^2\psi - 1, \nonumber\\
+  a^2+r^2+x^2-2ar\cos\theta' &= a^2+r^2+x^2+2ar(1-2\sin^2\psi) = \mathcal{D}^2\left(1-k^2\sin^2\psi\right),
+\end{align}
+with
+\begin{equation}
+  \mathcal{D}^2 = (a+r)^2+x^2, \qquad k^2 = \frac{4ar}{(a+r)^2+x^2}\in[0,1) .
+\end{equation}
+The range $\theta'\in[0,2\pi]$ becomes $\psi\in[-\pi/2,\pi/2]$. Since the integrand is an even function of $\psi$,
+\begin{equation}
+  A_\theta(r,x) = \frac{\mu_0 I a}{\pi \mathcal{D}}\int_0^{\pi/2}\frac{2\sin^2\psi - 1}{\left(1-k^2\sin^2\psi\right)^{1/2}}\,\dd\psi .
+\end{equation}
+We now write the numerator as $2\sin^2\psi - 1 = \tfrac{2}{k^2}\left[1-(1-k^2\sin^2\psi)\right] - 1$, so that
+\begin{equation}
+  \frac{2\sin^2\psi - 1}{\left(1-k^2\sin^2\psi\right)^{1/2}}
+  = \left(\frac{2}{k^2}-1\right)\frac{1}{\left(1-k^2\sin^2\psi\right)^{1/2}} - \frac{2}{k^2}\left(1-k^2\sin^2\psi\right)^{1/2} .
+\end{equation}
+The integrals of these two terms are the complete elliptic integrals of the first and second kind,
+\begin{equation}
+  K(k) = \int_0^{\pi/2}\frac{\dd\psi}{\left(1-k^2\sin^2\psi\right)^{1/2}}, \qquad
+  E(k) = \int_0^{\pi/2}\left(1-k^2\sin^2\psi\right)^{1/2}\dd\psi ,
+\end{equation}
+Using $\mathcal{D} = 2\sqrt{ar}/k$, we can also write the vector potential in the form used in the code:
+\begin{equation}
+  \boxed{\;A_\theta(r,x) = \frac{\mu_0 I a}{\pi \mathcal{D}}\,\frac{(2-k^2)K(k) - 2E(k)}{k^2}
+  = \frac{\mu_0 I}{\pi k}\sqrt{\frac{a}{r}}\left[\Bigl(1-\frac{k^2}{2}\Bigr)K(k)-E(k)\right].\;}
+  \label{eq:loopA}
+\end{equation}
+The first form is Jackson's Eq.~(5.37)~\cite{Jackson1999}, written in cylindrical coordinates.
+This formula is used in the \texttt{Coil} mode (\cref{sec:stage4}), and the field of a coil is the sum over its turns, $A_\theta = \sum_j A_\theta(r,x-x_j;a_j)$.
+
+\paragraph{Magnetic field.} With $\bm A = A_\theta\hat{\bm\theta}$, the curl in cylindrical coordinates gives
+\begin{equation}
+  B_r = -\frac{\partial A_\theta}{\partial x} = -\frac{1}{r}\frac{\partial\psi}{\partial x}, \qquad
+  B_x = \frac{1}{r}\frac{\partial(rA_\theta)}{\partial r} = \frac{1}{r}\frac{\partial\psi}{\partial r}, \qquad
+  \psi = rA_\theta ,
+  \label{eq:fluxfunction}
+\end{equation}
+where $\psi$ is the flux function ($2\pi\psi$ is the magnetic flux through a circle of radius $r$). If we compute the derivatives with centred differences $D_r$ and $D_x$ on a table of $\psi$, the discrete divergence is
+\begin{equation}
+  \div\bm B = \frac{1}{r}D_r(rB_r) + D_xB_x = -\frac{1}{r}D_rD_x\psi + \frac{1}{r}D_xD_r\psi = 0 ,
+\end{equation}
+exactly, because the two difference operators commute. On the axis, $\psi\simeq\tfrac{1}{2}B_x(0,x)\,r^2$, so $B_x(0,x) = \lim_{r\to0}2\psi/r^2$.
+
+\paragraph{Limits.} Three simple limits of \cref{eq:loopA} are used to verify the implementation. For $k^2\ll 1$ (near the axis or far from the loop), the expansions
+\begin{equation}
+  K \simeq \frac{\pi}{2}\left(1+\frac{k^2}{4}+\frac{9k^4}{64}\right), \qquad
+  E \simeq \frac{\pi}{2}\left(1-\frac{k^2}{4}-\frac{3k^4}{64}\right)
+\end{equation}
+give $(2-k^2)K - 2E \simeq \pi k^4/16$, because the terms of order $k^0$ and $k^2$ cancel. Then, with $k^2 = 4ar/\mathcal{D}^2$,
+\begin{equation}
+  A_\theta \simeq \frac{\mu_0 I a}{\pi \mathcal{D}}\,\frac{\pi k^2}{16} = \frac{\mu_0 I a^2}{4}\,\frac{r}{\left[(a+r)^2+x^2\right]^{3/2}} .
+  \label{eq:loopSmallk}
+\end{equation}
+On the axis, \cref{eq:fluxfunction,eq:loopSmallk} give
+\begin{equation}
+  B_x(0,x) = \lim_{r\to0}\frac{1}{r}\frac{\partial}{\partial r}\left[\frac{\mu_0 I a^2 r^2}{4(a^2+x^2)^{3/2}}\right] = \frac{\mu_0 I a^2}{2\left(a^2+x^2\right)^{3/2}} ,
+  \label{eq:loopAxis}
+\end{equation}
+which is equal to $\mu_0 I/(2a)$ at the centre of the loop. Far from the loop, at a distance $\varrho = (r^2+x^2)^{1/2}\gg a$ and an angle $\vartheta$ from the axis ($r = \varrho\sin\vartheta$), $\mathcal{D}\simeq\varrho$ and
+\begin{equation}
+  A_\theta \simeq \frac{\mu_0}{4\pi}\,\frac{m\sin\vartheta}{\varrho^2}, \qquad m = \pi a^2 I ,
+  \label{eq:loopDipole}
+\end{equation}
+which is the field of a magnetic dipole~\cite[Eqs.~(5.39)--(5.42)]{Jackson1999}. Near the wire ($k\to1$), $K$ diverges logarithmically, so the turns must stay outside the plasma domain.
+
+\paragraph{Cylindrical-wave form.} We can also obtain the field of the loop from an expansion in cylindrical waves. For a loop of radius $a$ at $x=0$, \cref{eq:vecLapTheta} gives the full equation
+\begin{equation}
+  \left(\mathcal{L}_1 + \frac{\partial^2}{\partial x^2}\right)A_\theta = -\mu_0 I\,\delta(r-a)\,\delta(x), \qquad
+  \mathcal{L}_1 = \frac{\partial^2}{\partial r^2} + \frac{1}{r}\frac{\partial}{\partial r} - \frac{1}{r^2},
+  \label{eq:besselOp}
+\end{equation}
+where $\mathcal{L}_1$ groups the radial derivatives and the term $-A_\theta/r^2$. It is the Bessel operator of order one, $\mathcal{L}_1 J_1(kr) = -k^2 J_1(kr)$, which suggests the Hankel transform of order one,
+\begin{equation}
+  A_\theta(r,x) = \int_0^\infty\bar A(k,x)\,J_1(kr)\,k\,\dd k, \qquad
+  \bar A(k,x) = \int_0^\infty A_\theta(r,x)\,J_1(kr)\,r\,\dd r .
+\end{equation}
+We multiply the full equation \cref{eq:besselOp} by $J_1(kr)\,r$ and integrate over $r$. After two integrations by parts, the radial term $\mathcal{L}_1A_\theta$ becomes $-k^2\bar A$; the boundary terms vanish because $A_\theta\propto r$ on the axis and $A_\theta\to0$ at infinity. The axial term is not changed, because the transform only acts on $r$, so $\partial_x^2A_\theta$ becomes $\dd^2\bar A/\dd x^2$. Finally, the source gives $-\mu_0 I a J_1(ka)\,\delta(x)$. For each $k$, we therefore obtain an ordinary differential equation in $x$, whose solution decays on both sides of the loop:
+\begin{equation}
+  \frac{\dd^2\bar A}{\dd x^2} - k^2\bar A = -\mu_0 I a J_1(ka)\,\delta(x)
+  \quad\Longrightarrow\quad
+  \bar A(k,x) = \frac{\mu_0 I a J_1(ka)}{2k}\,e^{-k\abs{x}} ,
+\end{equation}
+The factor $1/2k$ comes from the jump of $\dd\bar A/\dd x$ at $x=0$: integrating the equation across the loop gives $-2k\bar A(k,0) = -\mu_0 I a J_1(ka)$. With the inverse transform, we obtain
+\begin{equation}
+  A_\theta(r,x) = \frac{\mu_0 I a}{2}\int_0^\infty J_1(ka)\,J_1(kr)\,e^{-k\abs{x}}\,\dd k ,
+  \label{eq:loopHankel}
+\end{equation}
+which is equivalent to \cref{eq:loopA}. The elliptic form is easier to compute, but only the cylindrical form, in which each $k$ evolves independently in $x$, can include the wall and the plasma; we use it in the next section.
+
+\section{Field of a planar coil in a cylindrical chamber}
+\label{sec:modes}
+
+The free-space field of \cref{eq:loopA} does not satisfy \cref{eq:bcMetal} on the side wall and does not include the plasma. We now solve \cref{eq:helmholtz} for a cylinder of radius $R$ with a metal side wall, a uniform plasma in $x>0$, and a coil of $N_t$ concentric loops of radii $a_j$ at $x=-h$, all carrying $I$. The metal cylinder also surrounds the coil, as an antenna housing of the same radius. With axisymmetry, $\cA = \tilde A(r,x)\hat{\bm\theta}$, and \cref{eq:helmholtz,eq:vecLapTheta} give
+\begin{equation}
+  \mathcal{L}_1\tilde A + \frac{\partial^2\tilde A}{\partial x^2} - \kappa^2(x)\tilde A
+  = -\mu_0 I\sum_{j=1}^{N_t}\delta(r-a_j)\,\delta(x+h),
+  \qquad \kappa(x) = \begin{cases}0, & x<0,\\ \kappa, & x>0,\end{cases}
+  \label{eq:axiA}
+\end{equation}
+with $\tilde A(R,x) = 0$ on the wall and $\tilde A\to 0$ for $x\to\pm\infty$.
+
+\paragraph{Radial eigenfunctions.} Because of the wall, the continuous wavenumber $k$ of \cref{eq:loopHankel} becomes discrete, as in the analytical models of planar-coil sources~\cite{VahediICP1995}. The eigenfunctions of $\mathcal{L}_1$ that vanish at $r=R$ are
+\begin{equation}
+  \mathcal{L}_1J_1(k_mr) = -k_m^2J_1(k_mr), \qquad J_1(k_mR) = 0 \;\Rightarrow\; k_m = \frac{j_{1m}}{R},
+\end{equation}
+where $j_{1m}$ is the $m$-th zero of $J_1$ ($j_{11}=3.832$, $j_{12}=7.016$, \dots). These functions are orthogonal with the weight $r$~\cite[Eqs.~(3.94)--(3.97)]{Jackson1999},
+\begin{equation}
+  \int_0^R J_1(k_mr)\,J_1(k_nr)\,r\,\dd r = N_m\,\delta_{mn}, \qquad N_m = \frac{R^2}{2}J_2^2(j_{1m}) ,
+  \label{eq:orthogonality}
+\end{equation}
+so we can expand the potential as a Fourier--Bessel series,
+\begin{equation}
+  \tilde A(r,x) = \sum_{m=1}^{\infty}\hat A_m(x)\,J_1(k_m r), \qquad
+  \hat A_m(x) = \frac{1}{N_m}\int_0^R\tilde A(r,x)\,J_1(k_mr)\,r\,\dd r .
+\end{equation}
+
+\paragraph{Mode equations.} We multiply \cref{eq:axiA} by $rJ_1(k_nr)$ and integrate from $0$ to $R$. Since $\mathcal{L}_1$ is self-adjoint with these boundary conditions, the radial operator gives $-k_n^2N_n\hat A_n$. The axial derivative is not changed, and the source gives
+\begin{equation}
+  \int_0^R\sum_j\delta(r-a_j)\,J_1(k_nr)\,r\,\dd r = \sum_j a_jJ_1(k_na_j) \equiv s_n .
+\end{equation}
+Each mode then follows a one-dimensional equation,
+\begin{equation}
+  \frac{\dd^2\hat A_m}{\dd x^2} - \beta_m^2(x)\,\hat A_m = -\frac{\mu_0 I s_m}{N_m}\,\delta(x+h),
+  \qquad \beta_m^2 = k_m^2 + \kappa^2(x),
+  \label{eq:modeODE}
+\end{equation}
+with $\beta_m = k_m$ in vacuum and $\beta_m = (k_m^2+\kappa^2)^{1/2}$, $\mathrm{Re}\,\beta_m>0$, in the plasma. The geometry of the coil appears only in the coefficients $s_m$.
+
+\paragraph{Solution in the three regions.} The general solution of \cref{eq:modeODE} that decays for $x\to\pm\infty$ is
+\begin{equation}
+  \hat A_m(x) = \begin{cases}
+    \alpha_m\,e^{k_m(x+h)}, & x<-h \quad\text{(behind the coil)},\\
+    b_m\,e^{-k_m(x+h)} + c_m\,e^{k_m x}, & -h<x<0 \quad\text{(between the coil and the window)},\\
+    d_m\,e^{-\beta_m x}, & x>0 \quad\text{(plasma)}.
+  \end{cases}
+\end{equation}
+The four coefficients follow from four conditions: at the coil, $\hat A_m$ is continuous and $\hat A_m'$ jumps because of the current sheet; at the window, $\hat A_m$ and $\hat A_m'$ are continuous:
+\begin{align}
+  x=-h: &\quad \alpha_m = b_m + c_m e^{-k_mh}, \qquad
+  \bigl[-k_mb_m + k_mc_me^{-k_mh}\bigr] - k_m\alpha_m = -\frac{\mu_0 I s_m}{N_m}, \\
+  x=0: &\quad b_me^{-k_mh} + c_m = d_m, \qquad
+  -k_mb_me^{-k_mh} + k_mc_m = -\beta_md_m .
+\end{align}
+Eliminating $\alpha_m$ gives $b_m = \mu_0 I s_m/(2k_mN_m) \equiv C_m$, the vacuum amplitude of the coil field. With $c_m = \Gamma_mC_me^{-k_mh}$ and $d_m = T_mC_me^{-k_mh}$, the last two conditions give
+\begin{equation}
+  1 + \Gamma_m = T_m, \qquad k_m(\Gamma_m - 1) = -\beta_mT_m
+  \quad\Longrightarrow\quad
+  \Gamma_m = \frac{k_m-\beta_m}{k_m+\beta_m}, \qquad T_m = \frac{2k_m}{k_m+\beta_m},
+  \label{eq:GammaT}
+\end{equation}
+where $\Gamma_m$ is the reflection coefficient of the plasma for mode $m$, and $T_m$ is its transmission coefficient. Between the coil and the window, the field is the sum of the coil field and of the field reflected by the plasma,
+\begin{equation}
+  \hat A_m(x) = C_m\left[e^{-k_m(x+h)} + \Gamma_m\,e^{k_m(x-h)}\right], \qquad -h<x<0,
+  \label{eq:modeVac}
+\end{equation}
+and in the plasma,
+\begin{equation}
+  \hat A_m(x) = C_mT_m\,e^{-k_mh}\,e^{-\beta_mx} = \frac{\mu_0 I s_m}{N_m}\,\frac{e^{-k_mh}}{k_m+\beta_m}\,e^{-\beta_mx}, \qquad x>0.
+\end{equation}
+We then obtain the fields in the plasma from $\cE = i\omega\cA$, \cref{eq:fluxfunction}, and $r^{-1}\partial_r[rJ_1(k_mr)] = k_mJ_0(k_mr)$:
+\begin{align}
+  \tilde E_\theta(r,x) &= i\omega\mu_0 I\sum_{m=1}^{\infty} \frac{s_m\,e^{-k_m h}}{N_m(k_m+\beta_m)}\,J_1(k_m r)\,e^{-\beta_m x}, \label{eq:modalfield}\\
+  \tilde B_r(r,x) &= \mu_0 I\sum_{m=1}^{\infty} \frac{\beta_m\,s_m\,e^{-k_m h}}{N_m(k_m+\beta_m)}\,J_1(k_m r)\,e^{-\beta_m x}, \label{eq:modalBr}\\
+  \tilde B_x(r,x) &= \mu_0 I\sum_{m=1}^{\infty} \frac{k_m\,s_m\,e^{-k_m h}}{N_m(k_m+\beta_m)}\,J_0(k_m r)\,e^{-\beta_m x}. \label{eq:modalBx}
+\end{align}
+In the time domain, $E_\theta(r,x,t) = \mathrm{Re}[\tilde E_\theta e^{-i\omega t}]$, and the same applies to $\bm B$.
+
+\paragraph{Checks and corrections.} First, in vacuum ($\kappa=0$), $\beta_m = k_m$, $\Gamma_m = 0$, $T_m = 1$, and \cref{eq:modeVac} reduces to the coil field. Second, for $R\to\infty$, $\Delta k = k_{m+1}-k_m\to\pi/R$ and, with $J_2^2(j_{1m})\simeq 2/(\pi j_{1m})$, $N_m\simeq R/(\pi k_m)$, so the sum for a single loop in vacuum becomes the integral of \cref{eq:loopHankel}:
+\begin{align}
+  \sum_m\frac{\mu_0 I aJ_1(k_ma)}{2k_mN_m}J_1(k_mr)\,e^{-k_m\abs{x}}
+  &\simeq \frac{\mu_0 I a}{2}\sum_mJ_1(k_ma)J_1(k_mr)\,e^{-k_m\abs{x}}\,\frac{\pi}{R} \nonumber\\
+  &\longrightarrow\; \frac{\mu_0 I a}{2}\int_0^\infty J_1(ka)J_1(kr)\,e^{-k\abs{x}}\,\dd k .
+\end{align}
+Third, a metal end plate at $x=L$ imposes $\hat A_m(L)=0$. The solution in the plasma then becomes $\sinh[\beta_m(L-x)]$, and the matching at the window gives the same $\Gamma_m$ with
+\begin{equation}
+  \beta_m \;\to\; \beta_m\coth(\beta_mL) = \beta_m\left[1 + 2e^{-2\beta_mL} + \dots\right].
+\end{equation}
+Since $\abs{\beta_m}L\geq k_1L\approx 12$ for the \SI{16}{\centi\metre} chamber, this correction is smaller than $10^{-10}$, and we can neglect it.
+
+\paragraph{Properties of the field.} \Cref{eq:modalfield} gives several results that are directly useful for the model.
+\begin{enumerate}[label=(\roman*)]
+  \item For every mode, the field is zero on the axis and on the side wall, as required by the boundary conditions.
+  \item Each mode decays as $e^{-\beta_m x}$. Since $\mathrm{Re}\,\kappa^2>0$,
+  \begin{equation}
+    \abs{k_m^2+\kappa^2}^2 = k_m^4 + 2k_m^2\,\mathrm{Re}\,\kappa^2 + \abs{\kappa}^4 > \max\left(k_m^4,\abs{\kappa}^4\right)
+    \quad\Longrightarrow\quad
+    \abs{\beta_m}^{-1} < \min\left(\frac{1}{k_m},\,\frac{1}{\abs{\kappa}}\right).
+  \end{equation}
+  The decay length is therefore shorter than both the skin depth $1/\abs{\kappa}$ and the vacuum decay length $1/k_m$. Even without plasma, the coil field decays over $1/k_1 = R/j_{11}\approx\SI{1.3}{\centi\metre}$, and the plasma makes this geometric decay even faster.
+  \item The higher modes are reduced by the factor $e^{-k_m h}$ and decay faster in $x$. Far from the coil, only the first mode remains, $E_\theta\propto J_1(j_{11}r/R)\,e^{-\beta_1 x}$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=0.49\textwidth, height=5.4cm, xlabel={$r$ (cm)}, ylabel={$\abs{E_\theta}/\max\abs{E_\theta}$ at $x=0$},
+      xmin=0, xmax=5, ymin=0, ymax=1.1, legend style={at={(0.5,1.03)},anchor=south, font=\scriptsize, draw=none, fill=none, legend columns=1}, tick label style={font=\scriptsize}, label style={font=\small}]
+      \addplot[thick, blue] coordinates {(0.0,0.000)(0.2,0.112)(0.4,0.225)(0.6,0.342)(0.8,0.464)(1.0,0.589)(1.2,0.711)(1.4,0.810)(1.6,0.865)(1.8,0.884)(2.0,0.898)(2.2,0.925)(2.4,0.963)(2.6,0.995)(2.8,0.993)(3.0,0.949)(3.2,0.892)(3.4,0.843)(3.6,0.807)(3.8,0.770)(4.0,0.701)(4.2,0.582)(4.4,0.434)(4.6,0.282)(4.8,0.137)(5.0,0.000)};
+      \addlegendentry{\cref{eq:modalfield}}
+      \addplot[thick, green!50!black, dotted] coordinates {(0.0,0.000)(0.2,0.102)(0.4,0.205)(0.6,0.311)(0.8,0.420)(1.0,0.531)(1.2,0.640)(1.4,0.731)(1.6,0.791)(1.8,0.824)(2.0,0.854)(2.2,0.893)(2.4,0.940)(2.6,0.983)(2.8,1.000)(3.0,0.988)(3.2,0.966)(3.4,0.952)(3.6,0.947)(3.8,0.942)(4.0,0.915)(4.2,0.855)(4.4,0.775)(4.6,0.695)(4.8,0.624)(5.0,0.563)};
+      \addlegendentry{free space, \cref{eq:loopA}}
+      \addplot[thick, red, dashed] coordinates {(0,0)(4.0,1)(4.2,0.952)(4.4,0.909)(4.6,0.870)(4.8,0.833)(5.0,0.8)};
+      \addlegendentry{Stage 2, $R_\mathrm{win}=\SI{4}{\centi\metre}$}
+      \foreach \a in {1.5,2.75,4.0} {\edef\tmp{\noexpand\draw[gray, densely dotted] (axis cs:\a,0) -- (axis cs:\a,1.1);}\tmp}
+    \end{axis}
+  \end{tikzpicture}\hfill
+  \begin{tikzpicture}
+    \begin{axis}[width=0.49\textwidth, height=5.4cm, xlabel={$x$ (cm)}, ylabel={$\abs{E_\theta(x)}/\abs{E_\theta(0)}$},
+      xmin=0, xmax=5, ymode=log, ymin=1e-3, ymax=1.2, legend style={at={(0.5,1.03)},anchor=south, font=\scriptsize, draw=none, fill=none, legend columns=2}, tick label style={font=\scriptsize}, label style={font=\small}]
+      \addplot[thick, gray, dotted] coordinates {(0.0,1.0000)(0.2,0.8517)(0.5,0.6786)(0.8,0.5426)(1.0,0.4672)(1.2,0.4021)(1.5,0.3207)(1.8,0.2555)(2.0,0.2195)(2.2,0.1885)(2.5,0.1499)(2.8,0.1192)(3.0,0.1023)(3.2,0.0878)(3.5,0.0698)(3.8,0.0555)(4.0,0.0476)(4.2,0.0408)(4.5,0.0325)(4.8,0.0258)(5.0,0.0221)};
+      \addlegendentry{vacuum}
+      \addplot[thick, blue] coordinates {(0.0,1.0000)(0.2,0.8346)(0.5,0.6456)(0.8,0.5014)(1.0,0.4235)(1.2,0.3575)(1.5,0.2770)(1.8,0.2144)(2.0,0.1807)(2.2,0.1522)(2.5,0.1176)(2.8,0.0908)(3.0,0.0765)(3.2,0.0644)(3.5,0.0497)(3.8,0.0384)(4.0,0.0323)(4.2,0.0272)(4.5,0.0210)(4.8,0.0162)(5.0,0.0136)};
+      \addlegendentry{$\nel=\SI{5e16}{\per\cubic\metre}$}
+      \addplot[thick, blue!50!black, dashdotted] coordinates {(0.0,1.0000)(0.2,0.6649)(0.5,0.3683)(0.8,0.2058)(1.0,0.1398)(1.2,0.0950)(1.5,0.0532)(1.8,0.0298)(2.0,0.0202)(2.2,0.0137)(2.5,0.0076)(2.8,0.0043)(3.0,0.0029)(3.2,0.0020)(3.5,0.0011)(3.8,0.0006)(4.0,0.0004)(4.2,0.0003)(4.5,0.0002)(4.8,0.0001)(5.0,0.0001)};
+      \addlegendentry{$\nel=\SI{e18}{\per\cubic\metre}$}
+      \addplot[thick, red, dashed, domain=0:5, samples=21] {exp(-x/2.38)};
+      \addlegendentry{Stage 2, $\delta_p(\SI{5e16}{\per\cubic\metre})$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Analytical inductive field of the planar coil]{Inductive field of the three-turn coil from \cref{eq:modalfield} ($R=\SI{5}{\centi\metre}$, $a_j = 1.5, 2.75, 4.0$~cm marked by dotted lines, $h=\SI{5}{\milli\metre}$, argon, $\nu_m=\SI{3e7}{\per\second}$), compared with the Stage~2 profile of \cref{eq:stage2}. Left: radial profile at the window, with the free-space vacuum field of the turns (\cref{eq:loopA}, normalised to its own maximum). Right: axial profile at the peak radius $r=\SI{2.7}{\centi\metre}$.}
+  \label{fig:modalfield}
+\end{figure}
+
+\paragraph{Application to the D-Pace geometry.} For the D-Pace antenna (\cref{fig:modalfield}: $R=\SI{5}{\centi\metre}$, three turns at $a_j=1.5$, $2.75$ and \SI{4.0}{\centi\metre}, $h = \SI{5}{\milli\metre}$), the field at the window is maximum at $r\approx\SI{2.7}{\centi\metre}$, on the middle turn, and it is zero at the wall. The peak field per ampere is $\omega\abs{\tilde A}\approx\SI{44}{\volt\per\metre\per\ampere}$ at \SI{5e16}{\per\cubic\metre}, and the vacuum RF magnetic field on the axis at the window is about \SI{0.62}{\gauss\per\ampere}. At $\nel = \SI{5e16}{\per\cubic\metre}$, $\delta_p = \SI{2.4}{\centi\metre}$, whereas the field decreases to $1/e$ within only \SI{1.17}{\centi\metre}, compared with \SI{1.32}{\centi\metre} in vacuum. At \SI{e18}{\per\cubic\metre}, the decay length is \SI{0.50}{\centi\metre}. This reveals two problems with the Stage~2 field \cref{eq:stage2}. First, with $\delta = \delta_p$, the field goes about twice too far into the plasma at moderate density, because the geometric decay $k_1$ is missing. Second, $g(r)$ still equals $R_\mathrm{win}/R= 0.8$ at the side wall instead of zero, and such a field accelerates the electrons along and into the wall. The free-space field of the present \texttt{Coil} mode has the same problem, with \SI{56}{\percent} of its maximum at $r=R$ (\cref{fig:modalfield}); since it ignores the currents induced in the wall, it also overestimates the peak field (\SI{61}{\volt\per\metre\per\ampere} instead of \SI{47}{\volt\per\metre\per\ampere} in vacuum) and the penetration ($1/e$ length of \SI{1.8}{\centi\metre} instead of \SI{1.3}{\centi\metre}). Replacing $\delta$ by $\abs{\beta_1}^{-1}$ and $g(r)$ by the sum of modes of \cref{eq:modalfield} would already improve Stage~2 at no cost.
+
+\section{Plasma impedance and plasma resistance}
+\label{sec:impedance}
+
+The coil interacts with the plasma through the field reflected at the window. The calculation below is the field version of the transformer model~\cite[Sec.~12.1]{Lieberman2005}\cite[Sec.~7.3]{Chabert2011}: it follows the model of Chabert and Braithwaite for a solenoidal coil~\cite[Sec.~7.1]{Chabert2011}, adapted to a planar coil as in Vahedi et al.~\cite{VahediICP1995}, a geometry for which the inductance matrix is otherwise hard to obtain~\cite[Sec.~12.3]{Lieberman2005}. The electromotive force induced in turn $j$ is
+\begin{equation}
+  \mathcal{E}_j = \oint_{\mathrm{turn}\,j}\cE\cdot\dd\bm l = 2\pi a_j\,\tilde E_\theta(a_j,-h) = 2\pi i\omega a_j\,\tilde A(a_j,-h),
+\end{equation}
+and the voltage that the generator must apply to the coil is the opposite of the total electromotive force, $\tilde V = -\sum_j\mathcal{E}_j$. With the convention $e^{-i\omega t}$, an inductance $L$ has the impedance $-i\omega L$. We evaluate \cref{eq:modeVac} at $x=-h$ and sum over the turns, using $\sum_ja_jJ_1(k_ma_j) = s_m$:
+\begin{align}
+  \tilde V &= -2\pi i\omega\sum_j a_j\sum_m C_m\left[1+\Gamma_me^{-2k_mh}\right]J_1(k_ma_j)
+  = -2\pi i\omega\sum_m C_ms_m\left[1+\Gamma_me^{-2k_mh}\right] \nonumber\\
+  &= -i\omega\pi\mu_0 I\sum_m\frac{s_m^2}{k_mN_m}\left[1+\Gamma_me^{-2k_mh}\right].
+\end{align}
+The first term is the vacuum inductance, $\tilde V_\mathrm{vac} = -i\omega L_\mathrm{coil}I$, which diverges for thin wires but is measured without plasma and need not be computed. The second term gives the change of impedance due to the plasma:
+\begin{equation}
+  \Delta Z = \frac{\tilde V - \tilde V_\mathrm{vac}}{I}
+  = -i\omega\pi\mu_0\sum_m\frac{s_m^2}{k_mN_m}\,\Gamma_m\,e^{-2k_m h},
+  \qquad
+  \Rp = \mathrm{Re}\,\Delta Z, \qquad \Delta L = -\frac{\mathrm{Im}\,\Delta Z}{\omega}.
+  \label{eq:deltaZ}
+\end{equation}
+Since $\mathrm{Re}(-i\omega X) = \omega\,\mathrm{Im}\,X$, the plasma resistance and the change of inductance are
+\begin{equation}
+  \Rp = \omega\pi\mu_0\sum_m\frac{s_m^2\,e^{-2k_mh}}{k_mN_m}\,\mathrm{Im}\,\Gamma_m, \qquad
+  \Delta L = \pi\mu_0\sum_m\frac{s_m^2\,e^{-2k_mh}}{k_mN_m}\,\mathrm{Re}\,\Gamma_m .
+  \label{eq:RpDeltaL}
+\end{equation}
+The absorbed power is $\Pabs = \tfrac{1}{2}\Rp I^2$. According to Poynting's theorem for harmonic fields~\cite[Sec.~7.1.4]{Chabert2011}, the power that leaves the coil is equal to the power absorbed by the plasma current:
+\begin{equation}
+  \frac{1}{2}\Rp I^2 = \frac{1}{2}\int_{x>0}\mathrm{Re}\left(\cJ\cdot\cE^*\right)\dd V ,
+  \label{eq:poynting}
+\end{equation}
+We will use this identity to verify the Stage~5 solver.
+
+\paragraph{Exact plasma resistance.} The imaginary part of $\Gamma_m$ follows from \cref{eq:GammaT}:
+\begin{equation}
+  \Gamma_m = \frac{(k_m-\beta_m)(k_m+\beta_m^*)}{\abs{k_m+\beta_m}^2}
+  \quad\Longrightarrow\quad
+  \mathrm{Im}\,\Gamma_m = \frac{-2k_m\,\mathrm{Im}\,\beta_m}{\abs{k_m+\beta_m}^2} .
+\end{equation}
+From $\beta_m^2 = k_m^2+\kappa^2$, the imaginary parts give $2\,\mathrm{Re}\,\beta_m\,\mathrm{Im}\,\beta_m = \mathrm{Im}\,\kappa^2$, and with \cref{eq:kappa},
+\begin{equation}
+  -\mathrm{Im}\,\beta_m = \frac{1}{2\,\mathrm{Re}\,\beta_m}\,\frac{\omega\nu_m}{\delta_p^2\left(\omega^2+\nu_m^2\right)} .
+\end{equation}
+If we insert this result into \cref{eq:RpDeltaL}, we obtain an exact expression for the plasma resistance of a uniform cold plasma:
+\begin{equation}
+  \boxed{\;\Rp = \pi\mu_0\,\frac{\omega^2\nu_m}{\omega^2+\nu_m^2}\sum_{m=1}^{\infty}\frac{s_m^2\,e^{-2k_mh}}{N_m\,\delta_p^2\,\mathrm{Re}\,\beta_m\,\abs{k_m+\beta_m}^2}.\;}
+  \label{eq:RpExact}
+\end{equation}
+Since $\mathrm{Re}\,\Gamma_m<0$ for $\mathrm{Re}\,\beta_m>k_m$, $\Delta L<0$: the plasma current acts as an image current and reduces the inductance of the coil, as in the transformer picture of \cref{sec:coupling}.
+
+\paragraph{No absorption without collisions.} \Cref{eq:RpExact} gives $\Rp\propto\nu_m$ for $\nu_m\ll\omega$, and $\Rp=0$ for $\nu_m = 0$: a collisionless cold plasma has a real $\kappa^2$, and reflects the field without absorbing power. In a kinetic plasma, however, stochastic heating (\cref{sec:heating}), absent from the local conductivity, also absorbs energy~\cite{Turner1993}, so a kinetic model is needed to predict $\Rp$ at low pressure. Conversely, a measured $\Rp$ gives the effective collision frequency $\nu_\mathrm{eff}$ seen by the inductive field.
+
+\paragraph{Weakly collisional limit.} For $\nu_m\ll\omega$, $\beta_m\simeq\beta_m^{(0)} = (k_m^2+\delta_p^{-2})^{1/2}$ is real, and \cref{eq:RpExact} reduces to
+\begin{equation}
+  \Rp \simeq \pi\mu_0\nu_m\sum_m\frac{s_m^2\,e^{-2k_m h}}{N_m\,\delta_p^2\,\beta_m^{(0)}\bigl(k_m+\beta_m^{(0)}\bigr)^2}.
+  \label{eq:RpApprox}
+\end{equation}
+The two limits in density are then
+\begin{align}
+  \delta_p\gg\frac{1}{k_1}: &\quad \beta_m^{(0)}\simeq k_m, && \Rp \simeq \frac{\pi\mu_0\nu_m}{4\delta_p^2}\sum_m\frac{s_m^2e^{-2k_mh}}{N_mk_m^3}\propto\nu_m\nel , \\
+  \delta_p\ll\frac{1}{k_m}: &\quad \beta_m^{(0)}\simeq \frac{1}{\delta_p}, && \Rp \simeq \pi\mu_0\nu_m\delta_p\sum_m\frac{s_m^2e^{-2k_mh}}{N_m}\propto\nu_m\nel^{-1/2} .
+\end{align}
+At low density, the field fills the chamber and the induced current grows with density; at high density, the skin layer thins and $\Rp$ decreases, so $\Rp$ has a maximum in between. Keeping the first mode only, $\delta_p^{-2} = \beta^2 - k_1^2$ gives the density dependence of \cref{eq:RpApprox} as a function of $\beta$,
+\begin{equation}
+  f(\beta) = \frac{\beta^2-k_1^2}{\beta\,(k_1+\beta)^2} = \frac{\beta-k_1}{\beta\,(\beta+k_1)},
+  \qquad
+  \frac{\dd f}{\dd\beta} = 0 \;\Longleftrightarrow\; \beta^2 - 2k_1\beta - k_1^2 = 0 ,
+\end{equation}
+so the maximum is at $\beta = (1+\sqrt2)\,k_1$, which corresponds to
+\begin{equation}
+  \delta_p^{\max} = \frac{1}{k_1\sqrt{2+2\sqrt2}} \approx \frac{0.46\,R}{j_{11}}, \qquad
+  \nel^{\max} = \frac{m_e}{\mu_0e^2}\left(2+2\sqrt2\right)k_1^2 .
+  \label{eq:Rpmax}
+\end{equation}
+For $R=\SI{5}{\centi\metre}$, $\delta_p^{\max}\approx\SI{0.59}{\centi\metre}$ and $\nel^{\max}\approx\SI{8e17}{\per\cubic\metre}$. As for a solenoidal coil~\cite[Sec.~7.1.5]{Chabert2011}, $\Rp$ is linear at low density, maximum when the skin depth is close to the chamber size, and decreases as $\nel^{-1/2}$ at high density. This behaviour causes the E--H hysteresis discussed in \cref{sec:EH}~\cite[Sec.~12.2]{Lieberman2005}\cite[Sec.~7.6.1]{Chabert2011}\cite{Lee2018}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=0.7\textwidth, height=5.4cm, xmode=log, xlabel={$\nel$ (\si{\per\cubic\metre})}, ylabel={$\Rp$ (\si{\ohm})},
+      xmin=1e14, xmax=1e19, ymin=0, ymax=2.1, legend pos=north west, legend style={font=\scriptsize, draw=none, fill=none}, tick label style={font=\scriptsize}, label style={font=\small}]
+      \addplot[thick, blue!50!black, dashdotted] coordinates {(1.000e+14,0.0009)(1.585e+14,0.0015)(2.512e+14,0.0024)(3.981e+14,0.0038)(6.310e+14,0.0060)(1.000e+15,0.0094)(1.585e+15,0.0149)(2.512e+15,0.0236)(3.981e+15,0.0372)(6.310e+15,0.0587)(1.000e+16,0.0921)(1.585e+16,0.1439)(2.512e+16,0.2228)(3.981e+16,0.3404)(6.310e+16,0.5093)(1.000e+17,0.7386)(1.585e+17,1.0244)(2.512e+17,1.3391)(3.981e+17,1.6321)(6.310e+17,1.8479)(1.000e+18,1.9527)(1.585e+18,1.9444)(2.512e+18,1.8447)(3.981e+18,1.6846)(6.310e+18,1.4933)(1.000e+19,1.2937)};
+      \addlegendentry{$\nu_m=\SI{e8}{\per\second}$}
+      \addplot[thick, blue] coordinates {(1.000e+14,0.0006)(1.585e+14,0.0009)(2.512e+14,0.0015)(3.981e+14,0.0024)(6.310e+14,0.0038)(1.000e+15,0.0060)(1.585e+15,0.0094)(2.512e+15,0.0149)(3.981e+15,0.0234)(6.310e+15,0.0366)(1.000e+16,0.0569)(1.585e+16,0.0876)(2.512e+16,0.1326)(3.981e+16,0.1962)(6.310e+16,0.2808)(1.000e+17,0.3845)(1.585e+17,0.4984)(2.512e+17,0.6066)(3.981e+17,0.6912)(6.310e+17,0.7390)(1.000e+18,0.7465)(1.585e+18,0.7185)(2.512e+18,0.6648)(3.981e+18,0.5961)(6.310e+18,0.5213)(1.000e+19,0.4471)};
+      \addlegendentry{$\nu_m=\SI{3e7}{\per\second}$ (\SI{1}{\pascal})}
+      \addplot[thick, gray, dashed] coordinates {(1.000e+14,0.0002)(1.585e+14,0.0004)(2.512e+14,0.0006)(3.981e+14,0.0009)(6.310e+14,0.0014)(1.000e+15,0.0022)(1.585e+15,0.0035)(2.512e+15,0.0055)(3.981e+15,0.0086)(6.310e+15,0.0135)(1.000e+16,0.0209)(1.585e+16,0.0321)(2.512e+16,0.0484)(3.981e+16,0.0712)(6.310e+16,0.1011)(1.000e+17,0.1373)(1.585e+17,0.1762)(2.512e+17,0.2124)(3.981e+17,0.2400)(6.310e+17,0.2549)(1.000e+18,0.2561)(1.585e+18,0.2456)(2.512e+18,0.2266)(3.981e+18,0.2027)(6.310e+18,0.1770)(1.000e+19,0.1516)};
+      \addlegendentry{$\nu_m=\SI{e7}{\per\second}$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Analytical plasma resistance]{Plasma resistance of the three-turn coil from \cref{eq:RpExact}, for a uniform cold plasma and three collision frequencies (same geometry as \cref{fig:modalfield}).}
+  \label{fig:Rp}
+\end{figure}
+
+\paragraph{Numbers for our source.} \Cref{fig:Rp} shows \cref{eq:RpExact} computed with 400 modes. At \SI{1}{\pascal}, $\Rp\approx\SI{0.38}{\ohm}$ at \SI{e17}{\per\cubic\metre}, with a maximum of about \SI{0.75}{\ohm} near \SI{9e17}{\per\cubic\metre}, as predicted by \cref{eq:Rpmax}. The approximation \cref{eq:RpApprox} gives \SI{0.42}{\ohm}, which is still close, even though $\nu_m/\omega = 0.35$ is not very small. At \SI{e17}{\per\cubic\metre}, the change of inductance is $\Delta L\approx\SI{-16}{\nano\henry}$, and, for an antenna power of \SI{800}{\watt}, the peak current is at most $I = (2\times\SI{800}{\watt}/\Rp)^{1/2}\approx\SI{65}{\ampere}$. This value is an upper limit for two reasons. First, the antenna power is shared between the plasma and the antenna resistance, $\frac12(\Rp+R_\mathrm{ant})I^2$, so that only a fraction $\eta$ is delivered to the plasma. Second, stochastic heating increases $\nu_\mathrm{eff}$ and therefore $\Rp$. Comparing the measured $\Rp$ with \cref{fig:Rp} will give a first estimate of $\nu_\mathrm{eff}/\nu_m$, and thus of the fraction of power absorbed by stochastic heating, before any PIC simulation (RQ4).
+
+\section{Non-locality and RF magnetic force}
+\label{sec:ordering}
+
+The local conductivity is valid only if the electrons travel a short distance compared with the decay length during one RF period, and collide before leaving the skin layer. Since thermal electrons travel $\bar v_e/\omega$ per radian of RF phase, the two conditions are
+\begin{equation}
+  \Lambda = \frac{\bar v_e\abs{\beta_1}}{\omega}\ll 1, \qquad
+  \lambda_m\abs{\beta_1} = \frac{\bar v_e\abs{\beta_1}}{\nu_m}\ll 1, \qquad
+  \bar v_e = \left(\frac{8k_B\Te}{\pi m_e}\right)^{1/2}.
+  \label{eq:Lambda}
+\end{equation}
+At \SI{3}{\electronvolt}, $\bar v_e\approx\SI{1.16e6}{\metre\per\second}$, and at \SI{5e16}{\per\cubic\metre}, $\abs{\beta_1}^{-1}=\SI{1.15}{\centi\metre}$, so
+\begin{equation}
+  \Lambda\approx 1.2, \qquad \lambda_m\approx\SI{4}{\centi\metre}, \qquad \lambda_m\abs{\beta_1}\approx 3.4 .
+\end{equation}
+Neither condition is satisfied, so the response is non-local (anomalous skin effect~\cite{Kolobov1997}\cite[Sec.~7.8.3]{Chabert2011}), with possibly negative absorbed power in some regions~\cite{Godyak1997}. The local $\sigma$ of \cref{eq:skin} is only a first approximation, and Stage~5 therefore uses the conductivity $\csig$ measured from the particles (Stage~3).
+
+The same parameter controls the RF magnetic force. From \cref{eq:modalfield,eq:modalBr}, each mode has $\tilde B_r = \beta_m\tilde A$ and $\tilde E_\theta = i\omega\tilde A$, so
+\begin{equation}
+  \frac{\abs{\tilde B_r}}{\abs{\tilde E_\theta}} = \frac{\abs{\beta_m}}{\omega}
+  \quad\Longrightarrow\quad
+  \frac{\abs{e\bm v\times\bm B_\mathrm{RF}}}{\abs{e\bm E_\mathrm{RF}}}\sim\frac{\bar v_e\abs{\beta_1}}{\omega} = \Lambda .
+  \label{eq:BoverE}
+\end{equation}
+The magnetic force is therefore negligible only when the response is local; when non-local effects matter, so does the magnetic force, and both must be included (Stage~6). In absolute value, \cref{eq:modalBx} gives about \SI{0.62}{\gauss\per\ampere} on the axis at the window. With currents of tens of amperes, $B_\mathrm{RF}$ reaches tens of gauss, and the electron cyclotron frequency in this field,
+\begin{equation}
+  f_{ce} = \frac{eB_\mathrm{RF}}{2\pi m_e} \approx \SI{2.8}{\mega\hertz} \times \frac{B_\mathrm{RF}}{\SI{1}{\gauss}},
+\end{equation}
+is several times larger than \SI{13.56}{\mega\hertz}. During part of the period, the electrons near the window are therefore magnetised by the RF field itself, which changes their trajectories in the skin layer and produces the $2\omega$ currents measured in Stage~3; these currents and ponderomotive effects have been observed in inductive discharges~\cite{Godyak1999}\cite[Sec.~12.1]{Lieberman2005}\cite[Sec.~7.8.4]{Chabert2011}.
+
+\section{Consequences for the staged model}
+\label{sec:emconsequences}
+
+This analysis has the following consequences for the stages of \cref{ch:antenna}.
+\begin{itemize}
+  \item \textbf{Stage~2} uses $\delta=\delta_p$ and a radial profile that does not vanish on the wall. Using $\abs{\beta_1}^{-1}$ and the modal profile of \cref{eq:modalfield} would be a simple and cheap improvement.
+  \item \textbf{Stage~4} must impose \cref{eq:bcMetal} on the metal walls. With $\kappa = 0$, \cref{eq:modalfield} is an exact solution that includes the walls, which gives a stricter test than the field of a loop in free space.
+  \item \textbf{Stage~5} must solve with the transverse current $\cJ_T$ of \cref{eq:projection}. With a uniform conductivity, \cref{eq:modalfield,eq:RpExact} give the exact field, $\Rp$ and $\Delta L$. Stage~5 with an imposed cold-plasma $\csig$ in this geometry is therefore a complete test of the field solver, the boundary conditions and the power diagnostic \cref{eq:poynting}.
+  \item \textbf{Solver.} On a uniform grid of spacing $\Delta x$, the seven-point discretisation of \cref{eq:helmholtz} at node $i$ is
+  \begin{equation}
+    \frac{\sum_{\mathrm{nb}}\tilde A_\mathrm{nb} - 6\tilde A_i}{\Delta x^2} - \kappa_i^2\tilde A_i = -\mu_0\tilde J_{\mathrm{coil},i}
+    \quad\Longrightarrow\quad
+    \tilde A_i = \frac{\sum_{\mathrm{nb}}\tilde A_\mathrm{nb} + \mu_0\tilde J_{\mathrm{coil},i}\Delta x^2}{6 + \kappa_i^2\Delta x^2},
+  \end{equation}
+  where the sum is over the six neighbours. Since $\mathrm{Re}\,\kappa^2>0$, $\abs{6+\kappa_i^2\Delta x^2}>6$, so the matrix is strictly diagonally dominant in the plasma and weakly in vacuum, as for Poisson, and Jacobi and Gauss--Seidel converge. Over-relaxation is not guaranteed to converge for a complex shift, so the SOR relaxation factor will have to be tested.
+  \item \textbf{Resolution.} The grid must resolve the shortest decay length, which is about \SI{0.5}{\centi\metre} at \SI{e18}{\per\cubic\metre}. The \SI{0.625}{\milli\metre} cells of the D-Pace input give about eight cells per decay length.
+\end{itemize}
+

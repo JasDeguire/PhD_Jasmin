@@ -1,0 +1,97 @@
+\chapter{Particle-in-Cell Modelling of Low-Temperature Plasmas}
+\label{ch:pic}
+
+In the \ac{PIC} method, each species is represented by macroparticles of weight $w$, and the fields are computed on a mesh~\cite{BirdsallLangdon1991,HockneyEastwood1988}. Combined with the \ac{MCC} method for collisions with the gas, PIC is the reference tool for low-pressure discharges, where the mean free path is comparable to the device and fluid models fail~\cite{Verboncoeur2005}.
+
+\section{The PIC--MCC cycle}
+\label{sec:piccycle}
+
+In an explicit electrostatic PIC--MCC code, each time step consists of (\cref{fig:piccycle}):
+\begin{enumerate}
+  \item \textbf{Charge deposition} on the nodes through a shape function $S$, $\rho_{ijk} = \sum_s q_s w_s \sum_{p\in s} S(\bm x_{ijk}-\bm x_p)/\Delta V$. With linear (\ac{CIC}) weighting, each particle contributes to the eight nodes of its cell.
+  \item \textbf{Field solve} of $\nabla^2\phi = -\rho/\varepsilon_0$ with the wall potentials as boundary conditions, and $\bm E = -\nabla\phi$ by finite differences.
+  \item \textbf{Field interpolation} to the particles, usually with the same shape function (\cref{sec:numconstraints}).
+  \item \textbf{Particle push} with the leapfrog scheme, or the Boris algorithm~\cite{Boris1970} with a magnetic field, since it gives no artificial energy gain in a pure magnetic field.
+  \item \textbf{Collisions} with the null-collision \ac{MCC} method~\cite{Vahedi1995}: a fraction $1-\exp(-\nu_\mathrm{max}\Delta t)$ of the particles is selected, with $\nu_\mathrm{max} = \max_\varepsilon[n_g\sigma_T(\varepsilon)v]$, and the collision type (or a null event) is chosen from the cross sections. Coulomb collisions use a binary method (\cref{sec:coulomb}).
+  \item \textbf{Boundaries}: particles reaching a wall are removed, their charge is accumulated on dielectric surfaces, and secondary emission and injection are applied.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[node distance=0.9cm, every node/.style={draw,rounded corners,align=center,minimum width=3.0cm,minimum height=0.7cm,font=\small}]
+    \node (dep) {Charge / current deposit};
+    \node (sol) [right=0.8cm of dep] {Field solve};
+    \node (int) [right=0.8cm of sol] {Field interpolation};
+    \node (push)[below=of int] {Boris push};
+    \node (mcc) [below=of dep] {MCC collisions + boundaries};
+    \draw[->,thick] (dep) -- (sol);
+    \draw[->,thick] (sol) -- (int);
+    \draw[->,thick] (int) -- (push);
+    \draw[->,thick] (push) -- (mcc);
+    \draw[->,thick] (mcc) -- (dep);
+  \end{tikzpicture}
+  \caption{One time step of the PIC--MCC cycle.}
+  \label{fig:piccycle}
+\end{figure}
+
+\section{Numerical constraints}
+\label{sec:numconstraints}
+
+An explicit PIC simulation is stable and accurate only if
+\begin{equation}
+  \label{eq:picconstraints}
+  \Delta x \lesssim \lD, \qquad \wpe \Delta t \lesssim 0.2, \qquad v_\mathrm{max}\Delta t < \Delta x .
+\end{equation}
+The leapfrog scheme is stable up to $\wpe\Delta t = 2$, but $\wpe\Delta t\approx 0.2$ is the usual accuracy limit~\cite{BirdsallLangdon1991}. In argon at $\nel = \SI{e17}{\per\cubic\metre}$ and $\Te = \SI{3}{\electronvolt}$, $\lD \approx \SI{40}{\micro\metre}$ and $\wpe^{-1}\approx\SI{56}{\pico\second}$. A \SI{10}{\centi\metre} source would need about $10^{10}$ cells, and one RF period (\SI{74}{\nano\second}) more than $6000$ steps, while equilibrium takes thousands of periods. 3D PIC models of ICPs therefore rely on the speed-up strategies of \cref{sec:speedup}.
+
+\paragraph{Noise.} With $N_\mathrm{ppc}$ particles per cell, the fluctuations scale as $N_\mathrm{ppc}^{-1/2}$ and act as artificial collisions, which push the EEDF towards a Maxwellian on a time proportional to $N_\mathrm{ppc}$~\cite{HockneyEastwood1988}. Since the shape of the \ac{EEDF} is central to this work, this rate must stay well below the physical ones.
+
+\paragraph{Finite-grid instability.} The usual momentum-conserving scheme has no self-force, but when $\Delta x > \lD$, aliased modes heat the electrons until $\lD\sim\Delta x$~\cite{BirdsallLangdon1991}. Energy-conserving schemes interpolate the field with the derivative of the shape function; they conserve energy for $\Delta t\to 0$ and avoid this heating, at the cost of a small self-force~\cite{Lewis1970,Powis2024}. They are implemented in \LePIC{} (\cref{sec:energycons}), since the speed-up strategies bring $\Delta x$ close to $\lD$.
+
+\section{Electrostatic vs electromagnetic PIC for ICPs}
+\label{sec:esvsem}
+
+In an ICP, the heating field $E_\theta$ is divergence-free and is therefore absent from an electrostatic code. It can be represented, from the simplest to the most expensive, by:
+\begin{enumerate*}[label=(\roman*)]
+  \item \textbf{imposed heating}, where electron velocities are resampled from a hotter Maxwellian, without RF field;
+  \item a \textbf{prescribed field} whose amplitude is set by the target power, which heats the electrons kinetically but does not respond to the plasma;
+  \item a \textbf{frequency-domain} model, where the complex field amplitude is solved with the plasma entering through a conductivity or a particle current, as in most fluid and hybrid ICP models~\cite{Kushner2009,VahediICP1995};
+  \item the \textbf{Darwin} model, which solves Maxwell's equations in time without the transverse displacement current, keeping the inductive field, $\bm B_\mathrm{RF}$ and the harmonics but no light waves~\cite{Nielson1976};
+  \item \textbf{full Maxwell} PIC, which requires $c\Delta t<\Delta x$.
+\end{enumerate*}
+At \SI{13.56}{\mega\hertz}, the vacuum wavelength (\SI{22}{\metre}) is much larger than the source, and the light crossing time (${\sim}\SI{0.3}{\nano\second}$) is much shorter than the RF period, so the field is quasi-static. A full Maxwell solver would need a time step two orders of magnitude smaller than the plasma constraint to resolve light waves that play no role. We therefore chose the frequency-domain approach (Stage~5, \cref{ch:antenna}), and keep the Darwin model (Stage~7) for effects that are not time-harmonic.
+
+\section{Speed-up strategies}
+\label{sec:speedup}
+
+\paragraph{Weight scaling.} Increasing $w$ reduces the cost linearly but increases the noise, which limits it in low-density regions (sheaths, extraction).
+
+\paragraph{Permittivity scaling.} Replacing $\varepsilon_0$ by $k_{\varepsilon_0}\varepsilon_0$ multiplies $\lD$ by $\sqrt{k_{\varepsilon_0}}$ and divides $\wpe$ by the same factor, so that larger $\Delta x$ and $\Delta t$ can be used and the cost of a 3D run drops by up to $k_{\varepsilon_0}^{2}$. This method is used in 3D PIC models of RF negative-ion sources~\cite{Fubiani2017}. For a 1D ambipolar discharge with a prescribed power, we showed that, with $\lD/\Delta x\approx2$, the density, temperature and potential agree with an analytical model within \SI{2.5}{\percent} at 250 cells and \SI{0.5}{\percent} above 1000 cells, mainly in the sheaths, for a speed-up of 3 to 7~\cite{Deguire2026eps}. The bulk quantities and wall fluxes are nearly unchanged as long as the plasma is quasi-neutral and the sheaths are thin, but the sheath thickness, the oscillation spectrum and the non-neutrality depend on $k_{\varepsilon_0}$; the charge imbalance needed to sustain a potential over a length $L$ grows as $k_{\varepsilon_0}(\lD/L)^2$. The skin depth $c/\wpe = (m_e/\mu_0\nel e^2)^{1/2}$ does not depend on $\varepsilon_0$ if $\mu_0$ is not scaled.
+
+\paragraph{Parallelisation.} \LePIC{} uses a hybrid \ac{MPI}/OpenMP parallelisation (\cref{sec:performance}). The push dominates the cost, so the load must be balanced, since the particles are concentrated in the core.
+
+Benchmarks such as those of \citet{Turner2013} are needed to verify that these approximations do not change the physics, and a convergence study in $k_{\varepsilon_0}$ and $w$ is planned (\cref{sec:scalingeffects}).
+
+\section{State of the art and positioning of this work}
+\label{sec:stateofart}
+
+ICP sources have been widely modelled with fluid and hybrid codes, which are fast but need a closure for the electron energy transport and the EEDF. HPEM combines a frequency-domain inductive field with fluid transport and a Monte Carlo treatment of the electrons~\cite{Kushner2009}. Analytical models explained non-local heating and the anomalous skin effect~\cite{VahediICP1995,Kolobov1997}, 1D PIC showed that collisionless heating dominates at low pressure~\cite{Turner1993}, and negative power absorption was measured in argon ICPs~\cite{Godyak1997}. In RF negative-ion sources, 3D PIC--MCC models have studied transport and extraction in magnetised sources, with an imposed electron heating~\cite{Fubiani2017} (\cref{tab:stateofart}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Representative kinetic and hybrid models of ICP sources}
+  \label{tab:stateofart}
+  \small
+  \begin{tabularx}{\textwidth}{l l X X X}
+    \toprule
+    Code / group & Dim. & Heating model & EM treatment & Validation \\
+    \midrule
+    Turner~\cite{Turner1993} & 1D & kinetic (PIC) & self-consistent slab field & theory \\
+    HPEM~\cite{Kushner2009} & 2D & fluid/hybrid, electron MC & frequency domain & various reactors \\
+    Fubiani et al.~\cite{Fubiani2017} & 3D & kinetic, imposed heating & electrostatic & Ion sources (BATMAN, Penning discharge) \\
+    \LePIC{} (this work) & 3D & kinetic, Stages 1--7 & prescribed $\to$ freq.\ domain $\to$ Darwin & RF-comp.\ LP \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Fluid and hybrid codes solve the inductive field self-consistently but cannot predict a non-Maxwellian EEDF, while 3D PIC models describe the EEDF, the magnetic confinement and the geometry but impose the heating. This work combines the two in a 3D PIC--MCC model in which the inductive field is computed in the frequency domain from the coil and particle currents. To our knowledge, no 3D PIC model of a planar-antenna ICP driven by the coil current and validated against RF-compensated probe measurements in the same source has been reported.
